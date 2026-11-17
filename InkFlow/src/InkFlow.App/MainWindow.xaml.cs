@@ -292,7 +292,17 @@ public partial class MainWindow : Window
 
     private void TitleBar_MouseDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.ChangedButton == MouseButton.Left) DragMove();
+        if (e.ChangedButton != MouseButton.Left) return;
+        // Don't drag when clicking the caption buttons (min/max/close).
+        if (e.OriginalSource is DependencyObject src && FindAncestor<Button>(src) != null) return;
+        DragMove();
+    }
+
+    private static T? FindAncestor<T>(DependencyObject? node) where T : DependencyObject
+    {
+        while (node != null && node is not T)
+            node = System.Windows.Media.VisualTreeHelper.GetParent(node);
+        return node as T;
     }
 
     private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;

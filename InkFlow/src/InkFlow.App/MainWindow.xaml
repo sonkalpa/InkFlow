@@ -25,7 +25,8 @@
       <TextBlock Text="✍ InkFlow" Margin="14,0,0,0" VerticalAlignment="Center"
                  FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextFg}" />
       <StackPanel Orientation="Horizontal"
-                  HorizontalAlignment="Right" VerticalAlignment="Center">
+                  HorizontalAlignment="Right" VerticalAlignment="Center"
+                  WindowChrome.IsHitTestVisibleInChrome="True">
         <Button Style="{StaticResource ToolButton}" Content="–" Width="40" Click="Minimize_Click"
                 />
         <Button Style="{StaticResource ToolButton}" Content="▢" Width="40" Click="Maximize_Click" />
