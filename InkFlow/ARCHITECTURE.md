@@ -83,21 +83,31 @@ product. Every design decision was made to keep it short and allocation-free.
   separate underlay and replaced by the real segment on the next packet, hiding one frame
   of pipeline latency.
 
-### 2.5 Committed strokes (page cache)
+### 2.5 Committed strokes (retained stroke visuals)
 
-- On pen-up, the finished stroke is baked into the page's `WriteableBitmap` by re-rendering
-  **only the stroke's bounding rect** into that region (`RenderTargetBitmap` copy or direct
-  pixel composition).
-- The live layer is cleared. Cost per committed stroke is O(bbox), not O(page).
-- Rendering 10,000 committed strokes = one bitmap blit → no degradation as documents grow.
-- Undo/redo re-bakes from the retained vector stroke list (strokes are never thrown away).
+- On pen-up, the finished stroke becomes **one retained `DrawingVisual`** in a
+  `VisualCollection`-backed stroke layer (`VisualLayer : FrameworkElement`).
+  Committing is O(1): build the frozen `StreamGeometry`, open the visual, done.
+- The live overlay is cleared. **No bitmap bake step** — the earlier
+  `RenderTargetBitmap` → `WriteableBitmap` dirty-rect approach was replaced after
+  it silently produced empty bitmaps on real hardware (live ink visible, ink gone
+  on pen-up) while passing headless tests. The retained-visual path is the same
+  rendering path the live stroke already uses, so what you see while writing is
+  exactly what gets kept.
+- Undo/redo, erase, and clear just add/remove visuals from the layer; vector
+  strokes are never thrown away.
+- 10,000 committed strokes = 10,000 retained visuals; WPF's retained-mode
+  composition handles this with per-visual transform-free rendering. If a future
+  profiling pass shows degradation at very large counts, a tile-based visual
+  grouping can be added without changing the commit path.
 
 ## 3. Rendering layers (z-order)
 
-1. `WriteableBitmap` page background (template texture, Phase 2) + committed strokes.
-2. Live stroke layer (in-progress ink).
-3. Cursor/hover layer (pen position dot, Phase 1 minimal).
-4. Toolbar/UI (WPF chrome above the canvas).
+1. `DrawingVisual` page background (template texture, Phase 2).
+2. `VisualLayer` of committed stroke visuals (one per stroke).
+3. Live stroke overlay (`DrawingVisual`, redrawn per packet).
+4. Cursor/hover layer (pen position dot, Phase 1 minimal).
+5. Toolbar/UI (WPF chrome above the canvas).
 
 ## 4. Data model (v0.1)
 

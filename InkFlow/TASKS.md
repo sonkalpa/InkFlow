@@ -16,7 +16,7 @@ Status: ☐ todo · 🔄 in progress · ✅ done · 🚫 dropped
 | 1.8 | Input: palm rejection + pen-in-range tracking | ✅ | |
 | 1.9 | Input: diagnostics taps (Hz meter, pressure plot data) | ✅ | |
 | 1.10 | Rendering: live-stroke DrawingVisual overlay | ✅ | |
-| 1.11 | Rendering: WriteableBitmap page cache, dirty-rect commit | ✅ | |
+| 1.11 | Rendering: committed stroke = one retained DrawingVisual (O(1) commit) | ✅ | |
 | 1.12 | Rendering: stroke eraser + pixel eraser | ✅ | |
 | 1.13 | App: shell window, canvas, minimal toolbar | ✅ | |
 | 1.14 | App: undo/redo command stack | ✅ | |
