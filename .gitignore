@@ -1,0 +1,16 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+*.cache
+TestResults/
+[Aa]rtifacts/
+*.binlog
+## App data
+*.inkdraft
+## OS
+Thumbs.db
+.DS_Store
