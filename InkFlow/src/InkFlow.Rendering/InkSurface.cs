@@ -236,6 +236,7 @@ public sealed class InkSurface : FrameworkElement
                 else
                 {
                     _strokes.RemoveAt(i);
+                    foreach (var piece in pieces) piece.Id = _nextStrokeId++;
                     _strokes.AddRange(pieces);
                     _sessionSplits.Add((st, pieces));
                     RebakeRegion(st.Bounds);
@@ -282,7 +283,7 @@ public sealed class InkSurface : FrameworkElement
 
     private static Stroke MakePiece(Stroke src, List<StrokePoint> pts)
     {
-        return new Stroke
+        var piece = new Stroke
         {
             Id = 0,
             Brush = src.Brush,
@@ -291,6 +292,8 @@ public sealed class InkSurface : FrameworkElement
             Opacity = src.Opacity,
             Points = pts,
         };
+        piece.RecomputeBounds(src.BaseWidth * 1.5 + 4);
+        return piece;
     }
 
     // ---------------- commands ----------------

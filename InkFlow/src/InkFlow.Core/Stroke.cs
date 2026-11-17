@@ -61,8 +61,9 @@ public sealed class Stroke
 
     public void RecomputeBounds(double inflate)
     {
-        Bounds = Box.Empty;
-        foreach (var p in Points) Bounds.Expand(new Point2(p.X, p.Y));
-        Bounds.Inflate(inflate);
+        var b = Box.Empty;
+        foreach (var p in Points) b.Expand(new Point2(p.X, p.Y));
+        b.Inflate(inflate);
+        Bounds = b;   // must assign — Box is a mutable struct, so Expand on the property would mutate a copy
     }
 }

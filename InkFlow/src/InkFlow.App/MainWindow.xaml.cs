@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
 using InkFlow.Core;
 using InkFlow.Input;
@@ -94,18 +95,75 @@ public partial class MainWindow : Window
         SetTool(next);
     }
 
+    private Popup? _colorPopup;
+
+    private static readonly RgbaColor[] Palette =
+    {
+        new(25, 25, 30, 255),    // ink black
+        new(20, 60, 160, 255),   // blue
+        new(180, 30, 40, 255),   // red
+        new(20, 120, 60, 255),   // green
+        new(230, 140, 20, 255),  // orange
+        new(140, 60, 180, 255),  // purple
+        new(0, 0, 0, 0),         // (highlighter yellow handled by brush)
+    };
+
     private void Color_Click(object sender, RoutedEventArgs e)
     {
-        // Rotate through a tasteful default palette (full palette popup in M2).
-        RgbaColor[] palette =
+        if (_colorPopup == null) BuildColorPopup();
+        _colorPopup!.IsOpen = true;
+    }
+
+    private void BuildColorPopup()
+    {
+        var panel = new WrapPanel { Width = 150, Margin = new Thickness(10) };
+        foreach (var c in Palette.Take(6))
         {
-            new(25,25,30,255), new(20,60,160,255), new(180,30,40,255),
-            new(20,120,60,255), new(230,140,20,255), new(140,60,180,255),
+            var swatch = new Border
+            {
+                Width = 34, Height = 34,
+                CornerRadius = new CornerRadius(17),
+                Margin = new Thickness(4),
+                Cursor = Cursors.Hand,
+                Background = new SolidColorBrush(Color.FromArgb(c.A, c.R, c.G, c.B)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(255, 255, 255)),
+                BorderThickness = new Thickness(1),
+                ToolTip = "Use this color",
+            };
+            var color = c; // capture
+            swatch.MouseLeftButtonUp += (_, _) =>
+            {
+                _brush.Color = color;
+                Surface.SetBrush(_brush);
+                UpdateColorSwatch();
+                _colorPopup!.IsOpen = false;
+                _dirty = true;
+            };
+            panel.Children.Add(swatch);
+        }
+
+        _colorPopup = new Popup
+        {
+            PlacementTarget = BtnColor,
+            Placement = PlacementMode.Bottom,
+            StaysOpen = false,
+            AllowsTransparency = true,
+            Child = new Border
+            {
+                Background = (Brush)FindResource("ToolbarBg"),
+                CornerRadius = new CornerRadius(10),
+                BorderBrush = (Brush)FindResource("Accent"),
+                BorderThickness = new Thickness(1),
+                Child = panel,
+            },
         };
-        int i = Array.IndexOf(palette, _brush.Color);
-        _brush.Color = palette[(i + 1 + palette.Length) % palette.Length];
-        Surface.SetBrush(_brush);
-        _dirty = true;
+        UpdateColorSwatch();
+    }
+
+    private void UpdateColorSwatch()
+    {
+        var c = _brush.Color;
+        ColorSwatch.Background = new SolidColorBrush(Color.FromArgb(c.A, c.R, c.G, c.B));
     }
 
     private void Brush_Click(object sender, RoutedEventArgs e)
@@ -115,6 +173,7 @@ public partial class MainWindow : Window
         _brush.Kind = b.Kind; _brush.Color = b.Color; _brush.Thickness = b.Thickness; _brush.Opacity = b.Opacity;
         SizeSlider.Value = b.Thickness;
         Surface.SetBrush(_brush);
+        UpdateColorSwatch();
         BtnBrush.Content = b.Kind switch
         {
             BrushKind.FineTip => "Fine tip",

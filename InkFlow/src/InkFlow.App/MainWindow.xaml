@@ -45,8 +45,11 @@
 
         <Border Width="1" Background="#33FFFFFF" Margin="6,4" />
 
-        <Button Style="{StaticResource ToolButton}" Content="🎨" Click="Color_Click"
-                ToolTip="Ink color" />
+        <Button x:Name="BtnColor" Style="{StaticResource ToolButton}" Click="Color_Click"
+                ToolTip="Ink color">
+          <Border x:Name="ColorSwatch" Width="18" Height="18" CornerRadius="9"
+                  Background="#FF191A1E" BorderBrush="#66FFFFFF" BorderThickness="1" />
+        </Button>
         <Button x:Name="BtnBrush" Style="{StaticResource ToolButton}" Content="Fine tip"
                 Click="Brush_Click" ToolTip="Brush type" />
 
