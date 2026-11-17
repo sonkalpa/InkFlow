@@ -5,7 +5,11 @@
         Title="InkFlow" Width="1280" Height="860"
         Background="{StaticResource ChromeBg}" Foreground="{StaticResource TextFg}"
         WindowStartupLocation="CenterScreen"
-        KeyDown="Window_KeyDown">
+        KeyDown="Window_KeyDown"
+        Stylus.IsPressAndHoldEnabled="False"
+        Stylus.IsFlicksEnabled="False"
+        Stylus.IsTapFeedbackEnabled="False"
+        Stylus.IsTouchFeedbackEnabled="False">
 
   <WindowChrome.WindowChrome>
     <WindowChrome CaptionHeight="34" ResizeBorderThickness="6"
