@@ -1,0 +1,53 @@
+# InkFlow — Tasks
+
+Status: ☐ todo · 🔄 in progress · ✅ done · 🚫 dropped
+
+## M1 — Core handwriting prototype
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| 1.1 | Solution scaffold (7 src + 3 test projects) | ✅ | `InkFlow.sln` |
+| 1.2 | Core: StrokePoint/Stroke/Brush model | ✅ | |
+| 1.3 | Core: Catmull-Rom → Bézier smoothing | ✅ | |
+| 1.4 | Core: stroke outline geometry (variable width, tapered caps) | ✅ | |
+| 1.5 | Core: pressure curve mapping (linear/gamma, min/max clamp) | ✅ | |
+| 1.6 | Core: binary stroke codec + round-trip test | ✅ | |
+| 1.7 | Input: PointerInputSource abstraction (pen/mouse/touch) | ✅ | |
+| 1.8 | Input: palm rejection + pen-in-range tracking | ✅ | |
+| 1.9 | Input: diagnostics taps (Hz meter, pressure plot data) | ✅ | |
+| 1.10 | Rendering: live-stroke DrawingVisual overlay | ✅ | |
+| 1.11 | Rendering: WriteableBitmap page cache, dirty-rect commit | ✅ | |
+| 1.12 | Rendering: stroke eraser + pixel eraser | ✅ | |
+| 1.13 | App: shell window, canvas, minimal toolbar | ✅ | |
+| 1.14 | App: undo/redo command stack | ✅ | |
+| 1.15 | App: tablet diagnostics panel UI | ✅ | |
+| 1.16 | App: autosave draft + recovery prompt | ✅ | |
+| 1.17 | Tests: geometry, smoothing, pressure, codec, undo, eraser | ✅ | |
+| 1.18 | Build green + test suite green | ✅ | `dotnet build` + `dotnet test` |
+| 1.19 | Manual verification on real tablet (user) | 🔄 | PRD §7 checklist |
+| 1.20 | Publish measured performance numbers | ☐ | after 1.19 |
+
+## M2 — Notebook experience
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| 2.1 | SQLite schema + Storage project API | ☐ | |
+| 2.2 | Notebook/page model + document format v2 | ☐ | |
+| 2.3 | Library UI (list, folders, recents, search) | ☐ | |
+| 2.4 | Page templates renderer | ☐ | |
+| 2.5 | Autosave + recovery + local backup | ☐ | |
+
+*(M3–M6 task tables are created at the start of each milestone.)*
+
+---
+
+## Manual test checklist (real hardware — cannot be automated)
+
+- [ ] Pen writes on canvas with correct position mapping
+- [ ] Pressure varies line width visibly (soft press vs firm press)
+- [ ] No perceptible lag writing fast spirals and slow print
+- [ ] Palm resting on tablet does not draw ink while pen in range
+- [ ] Eraser button on pen (if present) activates eraser
+- [ ] Report-rate meter shows stable Hz matching driver settings
+- [ ] Mouse mode still produces clean fixed-width ink
+- [ ] Undo/redo feels instant after hundreds of strokes
