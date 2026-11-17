@@ -225,12 +225,14 @@ public partial class MainWindow : Window
             if (!string.IsNullOrEmpty(search) &&
                 s.Title.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0) continue;
             var nb = _store.LoadNotebook(s.Id);
+            var coverColors = new[] { "#FF4F7CFF", "#FF9B7BFF", "#FF4FC3A1", "#FFFF9B7B", "#FFFF7B9B", "#FF1B2A4A" };
+            var color = coverColors[Math.Abs(s.Id.GetHashCode()) % coverColors.Length];
             cards.Add(new NotebookCard
             {
                 Id = s.Id,
                 Title = s.Title,
                 PageCountText = $"{s.PageCount} page{(s.PageCount == 1 ? "" : "s")}",
-                CoverBrush = new SolidColorBrush(ColorFromPacked(nb?.Pages.FirstOrDefault()?.Background ?? new RgbaColor(122, 162, 247, 255))),
+                CoverBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color)),
             });
         }
         // favorites first

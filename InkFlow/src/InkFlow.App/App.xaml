@@ -3,33 +3,82 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
   <Application.Resources>
-    <SolidColorBrush x:Key="ChromeBg" Color="#FF1E1F24" />
-    <SolidColorBrush x:Key="ToolbarBg" Color="#FF2A2B31" />
-    <SolidColorBrush x:Key="Accent" Color="#FF7AA2F7" />
-    <SolidColorBrush x:Key="TextFg" Color="#FFEAEAF0" />
-    <SolidColorBrush x:Key="TextDim" Color="#FF9A9BA6" />
 
+    <!-- ============ DESIGN TOKENS ============ -->
+    <!-- Colors (light theme) -->
+    <Color x:Key="ColorBg">#FFF7F8FC</Color>
+    <Color x:Key="ColorSurface">#FFFFFFFF</Color>
+    <Color x:Key="ColorSurfaceAlt">#FFF1F3F8</Color>
+    <Color x:Key="ColorSidebar">#FFFDFDFE</Color>
+    <Color x:Key="ColorBorder">#FFE3E6EE</Color>
+    <Color x:Key="ColorText">#FF1B1F2A</Color>
+    <Color x:Key="ColorTextMuted">#FF6B7280</Color>
+    <Color x:Key="ColorAccent">#FF4F7CFF</Color>
+    <Color x:Key="ColorAccentHover">#FF3B66E8</Color>
+    <Color x:Key="ColorAccentSoft">#FFE8EEFF</Color>
+    <Color x:Key="ColorShadow">#1A000000</Color>
+
+    <SolidColorBrush x:Key="BgBrush" Color="{StaticResource ColorBg}" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource ColorSurface}" />
+    <SolidColorBrush x:Key="SurfaceAltBrush" Color="{StaticResource ColorSurfaceAlt}" />
+    <SolidColorBrush x:Key="SidebarBrush" Color="{StaticResource ColorSidebar}" />
+    <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource ColorBorder}" />
+    <SolidColorBrush x:Key="TextBrush" Color="{StaticResource ColorText}" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource ColorTextMuted}" />
+    <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource ColorAccent}" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="{StaticResource ColorAccentHover}" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="{StaticResource ColorAccentSoft}" />
+
+    <!-- Legacy keys kept for compatibility -->
+    <SolidColorBrush x:Key="ChromeBg" Color="{StaticResource ColorBg}" />
+    <SolidColorBrush x:Key="ToolbarBg" Color="{StaticResource ColorSurface}" />
+    <SolidColorBrush x:Key="Accent" Color="{StaticResource ColorAccent}" />
+    <SolidColorBrush x:Key="TextFg" Color="{StaticResource ColorText}" />
+    <SolidColorBrush x:Key="TextDim" Color="{StaticResource ColorTextMuted}" />
+
+    <!-- Typography -->
+    <FontFamily x:Key="FontFamily">Segoe UI Variable, Segoe UI</FontFamily>
+
+    <!-- Shadows -->
+    <DropShadowEffect x:Key="CardShadow" BlurRadius="16" ShadowDepth="4" Opacity="0.08" Color="#FF000000" />
+    <DropShadowEffect x:Key="CardShadowHover" BlurRadius="24" ShadowDepth="8" Opacity="0.14" Color="#FF000000" />
+    <DropShadowEffect x:Key="ToolbarShadow" BlurRadius="20" ShadowDepth="6" Opacity="0.12" Color="#FF000000" />
+
+    <!-- ============ BASE STYLES ============ -->
+    <Style TargetType="Window">
+      <Setter Property="FontFamily" Value="{StaticResource FontFamily}" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Background" Value="{StaticResource BgBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+
+    <Style TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="{StaticResource FontFamily}" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+
+    <!-- Tool button -->
     <Style x:Key="ToolButton" TargetType="Button">
       <Setter Property="Background" Value="Transparent" />
-      <Setter Property="Foreground" Value="{StaticResource TextFg}" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
       <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="Padding" Value="8,6" />
+      <Setter Property="Padding" Value="10,7" />
       <Setter Property="Margin" Value="2,0" />
-      <Setter Property="FontSize" Value="14" />
+      <Setter Property="FontSize" Value="13" />
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="8"
+            <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="10"
                     Padding="{TemplateBinding Padding}">
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="bd" Property="Background" Value="#33FFFFFF" />
+                <Setter TargetName="bd" Property="Background" Value="{StaticResource SurfaceAltBrush}" />
               </Trigger>
               <Trigger Property="IsPressed" Value="True">
-                <Setter TargetName="bd" Property="Background" Value="#55FFFFFF" />
+                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentSoftBrush}" />
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -38,16 +87,106 @@
     </Style>
 
     <Style x:Key="ActiveToolButton" TargetType="Button" BasedOn="{StaticResource ToolButton}">
-      <Setter Property="Background" Value="{StaticResource Accent}" />
-      <Setter Property="Foreground" Value="#FF14161B" />
+      <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
     </Style>
 
+    <!-- Primary button -->
+    <Style x:Key="PrimaryButton" TargetType="Button">
+      <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="16,9" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="10"
+                    Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentHoverBrush}" />
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="bd" Property="Opacity" Value="0.85" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Sidebar nav item -->
+    <Style x:Key="NavItem" TargetType="Button" BasedOn="{StaticResource ToolButton}">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Padding" Value="14,10" />
+      <Setter Property="Margin" Value="8,2" />
+      <Setter Property="FontSize" Value="14" />
+    </Style>
+
+    <Style x:Key="NavItemActive" TargetType="Button" BasedOn="{StaticResource NavItem}">
+      <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <!-- Panel border -->
     <Style x:Key="PanelBorder" TargetType="Border">
-      <Setter Property="Background" Value="{StaticResource ToolbarBg}" />
-      <Setter Property="CornerRadius" Value="12" />
-      <Setter Property="BorderBrush" Value="#33FFFFFF" />
+      <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="Padding" Value="8,4" />
+      <Setter Property="Effect" Value="{StaticResource CardShadow}" />
     </Style>
+
+    <!-- TextBox -->
+    <Style TargetType="TextBox">
+      <Setter Property="FontFamily" Value="{StaticResource FontFamily}" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Padding" Value="10,7" />
+      <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TextBox">
+            <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10"
+                    Padding="{TemplateBinding Padding}">
+              <ScrollViewer x:Name="PART_ContentHost" />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- ComboBox -->
+    <Style TargetType="ComboBox">
+      <Setter Property="FontFamily" Value="{StaticResource FontFamily}" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Padding" Value="10,7" />
+      <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+    </Style>
+
+    <!-- Slider -->
+    <Style TargetType="Slider">
+      <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+    </Style>
+
   </Application.Resources>
 </Application>
