@@ -166,6 +166,16 @@ public sealed class InkSurface : FrameworkElement
     {
         _strokeOpen = false;
 
+        // Include the exact pen-up position: without this the stroke ends where the
+        // last move packet landed (stabilizer lag eats the tail).
+        if (_activePts.Count > 0)
+        {
+            var lastPt = _activePts[^1];
+            if (new Point2(lastPt.X, lastPt.Y).DistanceTo(new Point2(p.X, p.Y)) >= 0.5)
+                _activePts.Add(new StrokePoint(p.X, p.Y,
+                    PressureCurve.Apply(p.RawPressure, _settings), p.TimestampUs));
+        }
+
         if (_activePts.Count == 0) return;
 
         var stroke = _brush.ToStroke(new List<StrokePoint>(_activePts));
@@ -236,6 +246,10 @@ public sealed class InkSurface : FrameworkElement
     private static Geometry GeometryFromOutline(List<Point2> outline)
     {
         var geo = new StreamGeometry();
+        // Nonzero: where the ribbon overlaps itself (retraces, loops, crossings),
+        // winding count is ≥ 1 everywhere → ink stays. EvenOdd (the default)
+        // punches white holes at every overlap — strokes looked "erased".
+        geo.FillRule = FillRule.Nonzero;
         using (var g = geo.Open())
         {
             g.BeginFigure(new Point(outline[0].X, outline[0].Y), true, true);

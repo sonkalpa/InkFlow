@@ -15,9 +15,12 @@ public sealed class ExponentialStabilizer
     {
         if (!_started) { _filtered = raw; _started = true; return _filtered; }
         double k = Math.Clamp(1.0 - Strength, 0.05, 1.0);   // fraction of the gap closed per sample
-        _filtered = new Point2(
-            _filtered.X + (raw.X - _filtered.X) * k,
-            _filtered.Y + (raw.Y - _filtered.Y) * k);
+        // Catch-up on large jumps (fast motion, sparse mouse packets): otherwise the
+        // filtered point trails far behind the pen and the stroke visibly ends short.
+        double dx = raw.X - _filtered.X, dy = raw.Y - _filtered.Y;
+        double d = Math.Sqrt(dx * dx + dy * dy);
+        if (d > 8) k = Math.Max(k, Math.Min(1.0, d / 60.0));
+        _filtered = new Point2(_filtered.X + dx * k, _filtered.Y + dy * k);
         return _filtered;
     }
 }

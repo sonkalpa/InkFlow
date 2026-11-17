@@ -52,7 +52,7 @@ public class InkSurfaceIntegrationTests
         {
             var surface = DrawSampleStroke();
             Assert.Single(surface.Strokes);
-            Assert.Equal(31, surface.Strokes[0].Points.Count);
+            Assert.Equal(32, surface.Strokes[0].Points.Count); // 31 packets + exact pen-up point
         });
     }
 
