@@ -46,6 +46,9 @@ Status: ☐ todo · 🔄 in progress · ✅ done · 🚫 dropped
 - [ ] Pen writes on canvas with correct position mapping
 - [ ] Pressure varies line width visibly (soft press vs firm press)
 - [ ] No perceptible lag writing fast spirals and slow print
+- [ ] **No flicker/gaps while writing** (fixed: RenderOpen-clear bug, 4557ea2)
+- [ ] **Overlapping strokes/retraces keep all ink** (fixed: even-odd fill rule, 3a88c08)
+- [ ] **Ink persists on pen-up and across app restarts** (fixed: per-stroke visuals + instant save, 2a33892/2789199)
 - [ ] Palm resting on tablet does not draw ink while pen in range
 - [ ] Eraser button on pen (if present) activates eraser
 - [ ] Report-rate meter shows stable Hz matching driver settings
