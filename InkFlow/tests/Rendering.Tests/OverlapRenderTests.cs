@@ -109,4 +109,23 @@ public class OverlapRenderTests
             Assert.Equal(1, DarkAt(s, 200, 170));
         });
     }
+
+    [Fact]
+    public void Subpixel_packets_do_not_blank_live_ink_mid_stroke()
+    {
+        RunSTA(() =>
+        {
+            var s = NewSurface();
+            s.OnDown(new InkPacket(100, 150, 0.8, PointerKind.Mouse, 0));
+            s.OnMove(new InkPacket(160, 150, 0.8, PointerKind.Mouse, 5000)); // real movement → live ink drawn
+
+            // sub-pixel packets (the 2000 Hz case): live ink must stay visible
+            s.OnMove(new InkPacket(160.2, 150.1, 0.8, PointerKind.Mouse, 6000));
+            s.OnMove(new InkPacket(160.4, 150.2, 0.8, PointerKind.Mouse, 7000));
+            Assert.Equal(1, DarkAt(s, 130, 150)); // live stroke still on screen
+
+            s.OnUp(new InkPacket(160.4, 150.2, 0.8, PointerKind.Mouse, 8000));
+            Assert.Equal(1, DarkAt(s, 130, 150)); // committed ink too
+        });
+    }
 }

@@ -206,11 +206,18 @@ public sealed class InkSurface : FrameworkElement
 
     private void RenderLiveStroke()
     {
-        using var ctx = _liveVisual.RenderOpen();
+        // Order matters: RenderOpen CLEARS the visual's content. Every early
+        // return below the open call used to blank the live ink for a frame —
+        // at 2000 Hz most packets are sub-pixel, so live ink flickered.
+        // Decide whether there is anything to draw BEFORE touching the visual.
+        if (!_strokeOpen || _activePts.Count == 0)
+        {
+            using var clear = _liveVisual.RenderOpen(); // stroke finished → clear live layer
+            return;
+        }
 
-        if (!_strokeOpen || _activePts.Count == 0) return;
-
-        // Sub-pixel skip: at high report rates many packets move < 1px.
+        // Sub-pixel skip: at high report rates many packets move < 0.5px.
+        // Skipping keeps the previous frame's ink on screen.
         var lastPt = _activePts[^1];
         var lastPos = new Point2(lastPt.X, lastPt.Y);
         if (_hasLastLive && lastPos.DistanceTo(_lastLivePos) < 0.5) return;
@@ -226,8 +233,9 @@ public sealed class InkSurface : FrameworkElement
             half[i] = BrushWidth.For(_brush.Kind, _brush.Thickness, pressures[i]) / 2;
 
         var outline = StrokeGeometryBuilder.BuildOutline(center, half);
-        if (outline.Count < 3) return;
+        if (outline.Count < 3) return; // degenerate packet → keep previous ink
 
+        using var ctx = _liveVisual.RenderOpen();
         ctx.DrawGeometry(LiveBrush(), null, GeometryFromOutline(outline));
     }
 
