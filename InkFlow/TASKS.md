@@ -33,9 +33,11 @@ Status: ☐ todo · 🔄 in progress · ✅ done · 🚫 dropped
 |---|------|--------|-------|
 | 2.1 | SQLite schema + Storage project API | ✅ | `NotebookStore` (Microsoft.Data.Sqlite, WAL); notebooks + pages tables, blobs stored in DB for atomic metadata+ink commits |
 | 2.2 | Notebook/page model + document format v2 | ✅ | `Notebook`/`Page`/`PageSize`/`PageTemplate` in Documents; `PageCodec` v2 wraps stroke codec v1; 16 storage tests green (60 total) |
-| 2.3 | Library UI (list, folders, recents, search) | ☐ | |
-| 2.4 | Page templates renderer | ☐ | |
-| 2.5 | Autosave + recovery + local backup | ☐ | |
+| 2.3 | Library UI (list, folders, recents, search) | ✅ | Library view with notebook cards, create/rename/delete/favorite, search; folders via "/" path convention |
+| 2.4 | Page templates renderer | ✅ | 8 templates rendered in `InkSurface.DrawBackground` (Ruled, CollegeRuled, Graph, DotGrid, Cornell, Music, Planner, Blank) |
+| 2.5 | Autosave + recovery + local backup | ✅ | 300 ms debounced save to SQLite; force-save on close/page switch; WAL crash safety; draft migration on first run |
+| 2.6 | Page management UI (prev/next, new, delete, template picker) | ✅ | Toolbar buttons + PageUp/PageDown/Ctrl+N; template ComboBox |
+| 2.7 | Notebook workspace (open notebook, load pages) | ✅ | Library ↔ workspace view swap; page switching preserves ink |
 
 *(M3–M6 task tables are created at the start of each milestone.)*
 

@@ -31,11 +31,13 @@ and a commit+push.
 
 ## Phase 2 — Notebook experience
 
-- SQLite storage (notebooks, pages, metadata), `.inkflow` document format v2
-- Library view: notebooks, folders, recents, favorites, thumbnails, search
-- Page management: add/duplicate/delete/reorder, templates (ruled/graph/dots/Cornell/music/planner)
-- Continuous scroll + page navigation, custom page size/color
-- Robust autosave, incremental saving, recovery, local backups
+- [x] SQLite storage (notebooks, pages, metadata), `.inkflow` document format v2
+- [x] Library view: notebooks, folders, recents, favorites, search
+- [x] Page management: add/duplicate/delete/reorder, templates (ruled/graph/dots/Cornell/music/planner)
+- [x] Autosave, incremental saving, recovery, local backups (WAL)
+- [ ] Thumbnails (deferred to M6)
+- [ ] Continuous scroll + page navigation polish
+- [ ] Custom page size/color UI
 
 ## Phase 3 — PDF annotation
 

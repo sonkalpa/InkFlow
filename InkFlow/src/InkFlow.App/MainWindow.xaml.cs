@@ -7,6 +7,9 @@ using System.Windows.Media.Imaging;
 using System.Windows.Controls.Primitives;
 using System.Windows.Threading;
 using InkFlow.Core;
+using InkFlow.Core.Serialization;
+using InkFlow.Documents;
+using InkFlow.Documents.Serialization;
 using InkFlow.Input;
 using InkFlow.Rendering;
 using InkFlow.Storage;
@@ -23,6 +26,116 @@ public partial class MainWindow : Window
     private readonly List<ActiveBrush> _brushes;
     private int _brushIndex;
     private bool _dirty;
+    private ActiveBrush _brush = new();
+    private void RenameNotebook_Click(object sender, RoutedEventArgs e)
+    {
+        NotebookCard? card = null;
+        if (sender is MenuItem mi && mi.Parent is ContextMenu cm && cm.PlacementTarget is FrameworkElement fe && fe.DataContext is NotebookCard c) card = c;
+        if (card is null) return;
+        string title = card.Title;
+        var dlg = new Window { Title = "Rename", Width = 320, Height = 140, WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = this, Background = (Brush)FindResource("ChromeBg") };
+        var panel = new StackPanel { Margin = new Thickness(16) };
+        var tb = new TextBox { Text = title, Margin = new Thickness(0, 0, 0, 12) };
+        var ok = new Button { Content = "Rename", Width = 80, HorizontalAlignment = HorizontalAlignment.Right, IsDefault = true };
+        ok.Click += (_, _) => { title = tb.Text; dlg.Close(); };
+        tb.KeyDown += (_, ev) => { if (ev.Key == Key.Enter) { title = tb.Text; dlg.Close(); ev.Handled = true; } };
+        panel.Children.Add(new TextBlock { Text = "New title", Foreground = (Brush)FindResource("TextFg"), Margin = new Thickness(0, 0, 0, 4) });
+        panel.Children.Add(tb);
+        panel.Children.Add(ok);
+        dlg.Content = panel;
+        dlg.ShowDialog();
+        if (string.IsNullOrWhiteSpace(title)) return;
+        _store.RenameNotebook(card.Id, title.Trim());
+        RefreshLibrary();
+    }
+
+    private void ToggleFavorite_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem mi && mi.Parent is ContextMenu cm && cm.PlacementTarget is FrameworkElement fe && fe.DataContext is NotebookCard card)
+        {
+            var nb = _store.LoadNotebook(card.Id);
+            if (nb is null) return;
+            _store.SetNotebookFavorite(card.Id, !nb.Favorite);
+            RefreshLibrary();
+        }
+    }
+
+    private void DeleteNotebook_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem mi && mi.Parent is ContextMenu cm && cm.PlacementTarget is FrameworkElement fe && fe.DataContext is NotebookCard card)
+        {
+            if (MessageBox.Show(this, $"Delete notebook \"{card.Title}\"?", "InkFlow",
+                    MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+            _store.DeleteNotebook(card.Id);
+            RefreshLibrary();
+        }
+    }
+    private void OpenNotebook(Guid id)
+    {
+        _notebook = _store.LoadNotebook(id);
+        if (_notebook is null || _notebook.Pages.Count == 0)
+        {
+            _notebook = _store.CreateNotebook("My First Notebook");
+        }
+        _pageIndex = 0;
+        if (TemplateCombo != null)
+        {
+            TemplateCombo.ItemsSource = Enum.GetValues(typeof(PageTemplate));
+            TemplateCombo.SelectedItem = _notebook.Pages[0].Template;
+        }
+        LoadCurrentPage();
+        ShowWorkspace();
+    }
+
+    private void NotebookCard_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is FrameworkElement fe && fe.DataContext is NotebookCard card)
+        {
+            OpenNotebook(card.Id);
+        }
+    }
+
+    private void CreateNotebook_Click(object sender, RoutedEventArgs e)
+    {
+        string title = "Untitled notebook";
+        var dlg = new Window
+        {
+            Title = "New notebook",
+            Width = 360, Height = 160,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Owner = this,
+            Background = (Brush)FindResource("ChromeBg"),
+        };
+        var panel = new StackPanel { Margin = new Thickness(16) };
+        var tb = new TextBox { Text = title, Margin = new Thickness(0, 0, 0, 12) };
+        var ok = new Button { Content = "Create", Width = 80, HorizontalAlignment = HorizontalAlignment.Right, IsDefault = true };
+        ok.Click += (_, _) => { title = tb.Text; dlg.Close(); };
+        panel.Children.Add(new TextBlock { Text = "Notebook title", Foreground = (Brush)FindResource("TextFg"), Margin = new Thickness(0, 0, 0, 4) });
+        panel.Children.Add(tb);
+        panel.Children.Add(ok);
+        tb.KeyDown += (_, e) => { if (e.Key == Key.Enter) { title = tb.Text; dlg.Close(); e.Handled = true; } };
+        dlg.Content = panel;
+        dlg.ShowDialog();
+        if (string.IsNullOrWhiteSpace(title)) title = "Untitled notebook";
+
+        var nb = _store.CreateNotebook(title);
+        OpenNotebook(nb.Id);
+    }
+
+    private void SearchBox_TextChanged(object sender, TextChangedEventArgs e) => RefreshLibrary();
+
+    private void Library_Click(object sender, RoutedEventArgs e)
+    {
+        if (_notebook is not null) SaveCurrentPage(force: true);
+        _notebook = null;
+        ShowLibrary();
+    }
+
+    // Phase 2: notebook storage
+    private readonly NotebookStore _store;
+    private Notebook? _notebook;
+    private int _pageIndex;
+    private bool _loadingPage;
 
     public MainWindow()
     {
@@ -63,7 +176,10 @@ public partial class MainWindow : Window
         _statusTimer.Tick += (_, _) => RefreshStatus();
         _statusTimer.Start();
 
-        AutoRestoreDraft();
+        // Phase 2: open the notebook library and load (or create) the active notebook.
+        _store = NotebookStore.Open(NotebookStore.DefaultLibraryPath());
+        Loaded += (_, _) => InitializeNotebook();
+
         UpdateStatus();
     }
 
@@ -71,13 +187,157 @@ public partial class MainWindow : Window
 
     private void OnContentChanged()
     {
+        if (_loadingPage) return;
         _dirty = true;
         UpdateStatus();
         _saveDebounce.Stop();
         _saveDebounce.Start();
     }
 
-    private ActiveBrush _brush = new();
+    private void InitializeNotebook()
+    {
+        MigrateDraftIfNeeded();
+        RefreshLibrary();
+        ShowLibrary();
+    }
+
+    private void ShowLibrary()
+    {
+        WorkspaceGrid.Visibility = Visibility.Collapsed;
+        LibraryGrid.Visibility = Visibility.Visible;
+        Title = "InkFlow — Library";
+        RefreshLibrary();
+    }
+
+    private void ShowWorkspace()
+    {
+        LibraryGrid.Visibility = Visibility.Collapsed;
+        WorkspaceGrid.Visibility = Visibility.Visible;
+    }
+
+    private void RefreshLibrary()
+    {
+        if (NotebookList is null) return;
+        var search = SearchBox?.Text?.Trim() ?? "";
+        var cards = new List<NotebookCard>();
+        foreach (var s in _store.ListNotebooks())
+        {
+            if (!string.IsNullOrEmpty(search) &&
+                s.Title.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0) continue;
+            var nb = _store.LoadNotebook(s.Id);
+            cards.Add(new NotebookCard
+            {
+                Id = s.Id,
+                Title = s.Title,
+                PageCountText = $"{s.PageCount} page{(s.PageCount == 1 ? "" : "s")}",
+                CoverBrush = new SolidColorBrush(ColorFromPacked(nb?.Pages.FirstOrDefault()?.Background ?? new RgbaColor(122, 162, 247, 255))),
+            });
+        }
+        // favorites first
+        cards = cards.OrderBy(c => _store.LoadNotebook(c.Id)?.Favorite == true ? 0 : 1)
+                    .ThenBy(c => c.Title).ToList();
+        NotebookList.ItemsSource = cards;
+    }
+
+    private static Color ColorFromPacked(RgbaColor c) => Color.FromArgb(c.A, c.R, c.G, c.B);
+
+    private void MigrateDraftIfNeeded()
+    {
+        try
+        {
+            string path = DraftStore.DefaultDraftPath();
+            if (!File.Exists(path)) return;
+            var strokes = DraftStore.TryLoadStrokes(path);
+            if (strokes == null || strokes.Count == 0) return;
+
+            // Only migrate if no notebooks exist yet (first run of Phase 2).
+            if (_store.ListNotebooks().Count > 0) return;
+
+            var nb = _store.CreateNotebook("Imported Notes");
+            var page = nb.Pages[0];
+            page.Strokes = strokes;
+            _store.SavePage(page, nb.Id);
+            // keep the draft file as a backup; don't delete
+        }
+        catch (IOException) { }
+        catch (Exception) { /* never block startup */ }
+    }
+
+    private void LoadCurrentPage()
+    {
+        if (_notebook is null || _pageIndex < 0 || _pageIndex >= _notebook.Pages.Count) return;
+        _loadingPage = true;
+        Surface.ClearPage();
+        var page = _notebook.Pages[_pageIndex];
+        Surface.SetTemplate(page.Template);
+        Surface.SetPageBackground(page.Background);
+        if (page.Strokes.Count > 0)
+        {
+            Surface.LoadStrokes(StrokeCodec.Encode(page.Strokes));
+        }
+        Surface.SetBrush(_brush);
+        if (TemplateCombo != null) TemplateCombo.SelectedItem = page.Template;
+        _loadingPage = false;
+        UpdateStatus();
+        UpdateTitle();
+    }
+
+    private void UpdateTitle()
+    {
+        if (_notebook is null) { Title = "InkFlow"; return; }
+        Title = $"InkFlow — {_notebook.Title} — Page {_pageIndex + 1} of {_notebook.Pages.Count}";
+        if (PageLabel != null) PageLabel.Text = $"Page {_pageIndex + 1} of {_notebook.Pages.Count}";
+    }
+
+    private void SaveCurrentPage(bool force = false)
+    {
+        if (_notebook is null) return;
+        if (!_dirty && !force) return;
+        try
+        {
+            var page = _notebook.Pages[_pageIndex];
+            page.Strokes = new List<Stroke>(Surface.Strokes);
+            page.ModifiedUtc = DateTimeOffset.UtcNow;
+            byte[] blob = PageCodec.Encode(page);
+            _store.SavePageStrokes(page.Id, blob, page.Strokes.Count);
+            _dirty = false;
+        }
+        catch (IOException) { }
+        catch (Exception) { /* retry next tick */ }
+    }
+
+    private void SwitchPage(int newIndex)
+    {
+        if (_notebook is null) return;
+        if (newIndex < 0 || newIndex >= _notebook.Pages.Count) return;
+        if (newIndex == _pageIndex) return;
+        SaveCurrentPage(force: true);
+        _pageIndex = newIndex;
+        LoadCurrentPage();
+    }
+
+    private void NewPage()
+    {
+        if (_notebook is null) return;
+        SaveCurrentPage(force: true);
+        var page = new InkFlow.Documents.Page { Title = $"Page {_notebook.Pages.Count + 1}" };
+        _store.AddPage(_notebook.Id, page);
+        _notebook.Pages.Add(page);
+        _pageIndex = _notebook.Pages.Count - 1;
+        LoadCurrentPage();
+    }
+
+    private void DeleteCurrentPage()
+    {
+        if (_notebook is null || _notebook.Pages.Count <= 1) return;
+        if (MessageBox.Show(this, "Delete this page?", "InkFlow",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        var page = _notebook.Pages[_pageIndex];
+        _store.DeletePage(page.Id);
+        _notebook.Pages.RemoveAt(_pageIndex);
+        if (_pageIndex >= _notebook.Pages.Count) _pageIndex = _notebook.Pages.Count - 1;
+        LoadCurrentPage();
+    }
 
     // ---------------- toolbar ----------------
 
@@ -203,6 +463,20 @@ public partial class MainWindow : Window
         Surface.SetBrush(_brush);
     }
 
+    private void PrevPage_Click(object sender, RoutedEventArgs e) => SwitchPage(_pageIndex - 1);
+    private void NextPage_Click(object sender, RoutedEventArgs e) => SwitchPage(_pageIndex + 1);
+    private void NewPage_Click(object sender, RoutedEventArgs e) => NewPage();
+
+    private void TemplateCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!IsLoaded || _notebook is null || _loadingPage) return;
+        if (TemplateCombo.SelectedItem is not PageTemplate tpl) return;
+        var page = _notebook.Pages[_pageIndex];
+        if (page.Template == tpl) return;
+        page.Template = tpl;
+        Surface.SetTemplate(tpl);
+        SaveCurrentPage(force: true);
+    }
     private void Undo_Click(object sender, RoutedEventArgs e) { if (Surface.Undo.Undo()) _dirty = true; }
     private void Redo_Click(object sender, RoutedEventArgs e) { if (Surface.Undo.Redo()) _dirty = true; }
 
@@ -223,8 +497,13 @@ public partial class MainWindow : Window
         bool ctrl = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
         if (ctrl && e.Key == Key.Z) { Undo_Click(sender, e); e.Handled = true; }
         else if (ctrl && e.Key == Key.Y) { Redo_Click(sender, e); e.Handled = true; }
+        else if (ctrl && e.Key == Key.N) { NewPage(); e.Handled = true; }
+        else if (ctrl && e.Key == Key.O) { CreateNotebook_Click(sender, e); e.Handled = true; }
+        else if (ctrl && e.Key == Key.L) { Library_Click(sender, e); e.Handled = true; }
         else if (e.Key == Key.P) SetTool(ToolMode.Draw);
         else if (e.Key == Key.E) Eraser_Click(sender, e);
+        else if (e.Key == Key.PageDown) { SwitchPage(_pageIndex + 1); e.Handled = true; }
+        else if (e.Key == Key.PageUp) { SwitchPage(_pageIndex - 1); e.Handled = true; }
         else if (ctrl && e.Key == Key.S) { SavePng(); e.Handled = true; }
         else if (e.Key == Key.Escape) Close();
     }
@@ -253,13 +532,7 @@ public partial class MainWindow : Window
 
     private void Autosave(bool force = false)
     {
-        if (!_dirty && !force) return;
-        try
-        {
-            DraftStore.Save(DraftStore.DefaultDraftPath(), Surface.SerializeStrokes());
-            _dirty = false;
-        }
-        catch (IOException) { /* next tick retries */ }
+        SaveCurrentPage(force);
     }
 
     /// <summary>Silently restores the latest draft on launch — no prompt. Clear page for a fresh start.</summary>
@@ -316,4 +589,12 @@ public partial class MainWindow : Window
         Autosave(force: true);
         base.OnClosing(e);
     }
+}
+
+public sealed class NotebookCard
+{
+    public Guid Id { get; set; }
+    public string Title { get; set; } = "";
+    public string PageCountText { get; set; } = "";
+    public Brush CoverBrush { get; set; } = Brushes.SteelBlue;
 }

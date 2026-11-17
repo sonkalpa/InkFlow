@@ -2,6 +2,7 @@
 using System.Windows;
 using System.Windows.Media;
 using InkFlow.Core;
+using InkFlow.Documents;
 using InkFlow.Input;
 
 namespace InkFlow.Rendering;
@@ -82,12 +83,90 @@ public sealed class InkSurface : FrameworkElement
     public IReadOnlyList<Stroke> Strokes => _strokes;
     internal int StrokeVisualCount => _strokeLayer.Count;
 
+    // Page template + background (Phase 2)
+    public PageTemplate Template { get; set; } = PageTemplate.Blank;
+    public RgbaColor PageBackground { get; set; } = new(255, 255, 254, 255);
+
+    public void SetTemplate(PageTemplate template) { Template = template; DrawBackground(); }
+    public void SetPageBackground(RgbaColor color) { PageBackground = color; DrawBackground(); }
+
     private void DrawBackground()
     {
         double w = ActualWidth <= 0 ? 1200 : ActualWidth;
         double h = ActualHeight <= 0 ? 800 : ActualHeight;
         using var ctx = _bgLayer.RenderOpen();
-        ctx.DrawRectangle(Brushes.White, null, new Rect(0, 0, w, h));
+
+        var bg = new SolidColorBrush(Color.FromArgb(PageBackground.A, PageBackground.R, PageBackground.G, PageBackground.B));
+        bg.Freeze();
+        ctx.DrawRectangle(bg, null, new Rect(0, 0, w, h));
+
+        var lineBrush = new SolidColorBrush(Color.FromArgb(60, 120, 120, 140));
+        lineBrush.Freeze();
+        var dotBrush = new SolidColorBrush(Color.FromArgb(90, 120, 120, 140));
+        dotBrush.Freeze();
+
+        switch (Template)
+        {
+            case PageTemplate.Ruled:
+            case PageTemplate.CollegeRuled:
+            {
+                double spacing = Template == PageTemplate.CollegeRuled ? 24 : 32;
+                var pen = new Pen(lineBrush, 1);
+                for (double y = spacing; y < h; y += spacing)
+                    ctx.DrawLine(pen, new Point(0, y), new Point(w, y));
+                break;
+            }
+            case PageTemplate.Graph:
+            {
+                double spacing = 24;
+                var pen = new Pen(lineBrush, 1);
+                for (double x = spacing; x < w; x += spacing)
+                    ctx.DrawLine(pen, new Point(x, 0), new Point(x, h));
+                for (double y = spacing; y < h; y += spacing)
+                    ctx.DrawLine(pen, new Point(0, y), new Point(w, y));
+                break;
+            }
+            case PageTemplate.DotGrid:
+            {
+                double spacing = 24;
+                for (double x = spacing; x < w; x += spacing)
+                    for (double y = spacing; y < h; y += spacing)
+                        ctx.DrawEllipse(dotBrush, null, new Point(x, y), 1.2, 1.2);
+                break;
+            }
+            case PageTemplate.Cornell:
+            {
+                double spacing = 24;
+                var pen = new Pen(lineBrush, 1);
+                // header box
+                ctx.DrawRectangle(null, pen, new Rect(0, 0, w, 96));
+                // cue column
+                ctx.DrawLine(new Pen(lineBrush, 1), new Point(w * 0.28, 96), new Point(w * 0.28, h));
+                for (double y = 96 + spacing; y < h; y += spacing)
+                    ctx.DrawLine(pen, new Point(w * 0.28, y), new Point(w, y));
+                break;
+            }
+            case PageTemplate.Music:
+            {
+                double spacing = 12;
+                var pen = new Pen(lineBrush, 1);
+                for (double y = 48; y < h; y += 5 * spacing)
+                    for (int i = 0; i < 5; i++)
+                        ctx.DrawLine(pen, new Point(0, y + i * spacing), new Point(w, y + i * spacing));
+                break;
+            }
+            case PageTemplate.Planner:
+            {
+                double spacing = 32;
+                var pen = new Pen(lineBrush, 1);
+                for (double y = spacing; y < h; y += spacing)
+                    ctx.DrawLine(pen, new Point(0, y), new Point(w, y));
+                ctx.DrawLine(new Pen(lineBrush, 1), new Point(w / 2, 0), new Point(w / 2, h));
+                break;
+            }
+            // Blank, A4 blank handled by default (no lines)
+            default: break;
+        }
     }
 
     // ---------------- input plumbing (called by App) ----------------

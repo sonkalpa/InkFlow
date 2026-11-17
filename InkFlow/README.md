@@ -9,8 +9,10 @@ the writing feel of a premium iPad app on ordinary Windows hardware.
 
 - Offline-first · local storage · no accounts · no subscriptions
 - Vector ink (never flattened), pressure-sensitive brushes, eraser, undo/redo
+- **Notebook library** with folders, favorites, search, multi-page notebooks
+- **Paper templates**: blank, ruled, college ruled, graph, dot grid, Cornell, music, planner
 - Tablet diagnostics with live pressure & report-rate meters
-- Roadmap: notebooks → PDF annotation → lasso/shapes → OCR & search
+- Roadmap: PDF annotation → lasso/shapes → OCR & search
 
 ## Requirements
 

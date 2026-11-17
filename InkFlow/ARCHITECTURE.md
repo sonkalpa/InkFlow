@@ -173,3 +173,11 @@ class Notebook    { NotebookId Id; string Title; List<Page> Pages; }   // Phase 
   manual rasterization. To be measured.
 - Windows Ink *platform* overlays (InkCanvas) are deliberately NOT used — they add their
   own latency and ownership model. We consume raw pointer data only.
+
+## 12. Notebook library & page management (Phase 2)
+
+- `NotebookStore` (SQLite, WAL) holds notebook metadata + page blobs (v2 codec).
+- Library view lists notebooks; folders are "/"-separated paths; favorites, search.
+- Workspace view: page navigation, add/duplicate/delete page, template picker, full-screen not yet.
+- Autosave: 300 ms debounced `SavePageStrokes` on edit; force-save on page switch/close.
+- Templates rendered in `InkSurface.DrawBackground` (background visual only).

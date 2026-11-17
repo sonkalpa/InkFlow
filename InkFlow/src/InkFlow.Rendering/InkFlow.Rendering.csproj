@@ -11,6 +11,7 @@
   <ItemGroup>
     <ProjectReference Include="..\InkFlow.Core\InkFlow.Core.csproj" />
     <ProjectReference Include="..\InkFlow.Input\InkFlow.Input.csproj" />
+    <ProjectReference Include="..\InkFlow.Documents\InkFlow.Documents.csproj" />
   </ItemGroup>
 
   <ItemGroup>
