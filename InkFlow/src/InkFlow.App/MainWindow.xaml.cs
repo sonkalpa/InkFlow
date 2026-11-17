@@ -28,6 +28,13 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
+        // Pen taps on toolbar controls must feel instant: disable press-and-hold,
+        // flicks, and tap/touch feedback (these add latency to Click events).
+        Stylus.SetIsPressAndHoldEnabled(this, false);
+        Stylus.SetIsFlicksEnabled(this, false);
+        Stylus.SetIsTapFeedbackEnabled(this, false);
+        Stylus.SetIsTouchFeedbackEnabled(this, false);
+
         _brushes = BrushCatalog.Defaults().ToList();
         _brush.Kind = _brushes[0].Kind; _brush.Color = _brushes[0].Color; _brush.Thickness = _brushes[0].Thickness; _brush.Opacity = _brushes[0].Opacity;
         Surface.SetBrush(_brush);
