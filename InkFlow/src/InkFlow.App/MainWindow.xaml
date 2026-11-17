@@ -65,9 +65,6 @@
         <Button Style="{StaticResource ToolButton}" Content="↪" Click="Redo_Click" ToolTip="Redo (Ctrl+Y)" />
         <Button Style="{StaticResource ToolButton}" Content="🗑" Click="Clear_Click" ToolTip="Clear page" />
 
-        <Border Width="1" Background="#33FFFFFF" Margin="6,4" />
-        <Button Style="{StaticResource ToolButton}" Content="⛨ Tablet" Click="Diagnostics_Click"
-                ToolTip="Tablet diagnostics: devices, pressure, report rate" />
       </StackPanel>
     </Border>
 

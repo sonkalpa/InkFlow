@@ -209,12 +209,6 @@ public partial class MainWindow : Window
         }
     }
 
-    private void Diagnostics_Click(object sender, RoutedEventArgs e)
-    {
-        var w = new DiagnosticsWindow(_input, _settings) { Owner = this, Collector = _diag };
-        w.Show();
-    }
-
     // ---------------- keyboard ----------------
 
     private void Window_KeyDown(object sender, KeyEventArgs e)
