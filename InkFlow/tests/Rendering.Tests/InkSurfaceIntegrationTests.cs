@@ -1,13 +1,14 @@
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using InkFlow.Core;
 using InkFlow.Input;
 using InkFlow.Rendering;
 
-namespace Rendering.Tests;
-
 /// <summary>
 /// Full-pipeline integration tests: simulate pen packets the way the app does
-/// (OnDown → OnMove×N → OnUp) and verify ink is actually committed to the
-/// page cache bitmap — the exact symptom reported as "line disappears on pen-up".
+/// (OnDown → OnMove×N → OnUp) and verify ink is actually committed as a
+/// retained stroke visual — the exact symptom reported as "line disappears on pen-up".
 /// </summary>
 public class InkSurfaceIntegrationTests
 {
@@ -25,7 +26,7 @@ public class InkSurfaceIntegrationTests
         if (error != null) throw error;
     }
 
-    private static InkSurface DrawSampleStroke(out Box strokeRegion)
+    private static InkSurface DrawSampleStroke()
     {
         var surface = new InkSurface();
         surface.SetBrush(new ActiveBrush
@@ -41,8 +42,6 @@ public class InkSurfaceIntegrationTests
             surface.OnMove(new InkPacket(50 + i * 5, 50 + i * 2, 0.8, PointerKind.Mouse, i * 1000));
         surface.OnUp(new InkPacket(200, 110, 0.8, PointerKind.Mouse, 31000));
 
-        var st = surface.Strokes[0];
-        strokeRegion = st.Bounds;
         return surface;
     }
 
@@ -51,61 +50,103 @@ public class InkSurfaceIntegrationTests
     {
         RunSTA(() =>
         {
-            var surface = DrawSampleStroke(out _);
+            var surface = DrawSampleStroke();
             Assert.Single(surface.Strokes);
             Assert.Equal(31, surface.Strokes[0].Points.Count);
         });
     }
 
     [Fact]
-    public void Stroke_is_baked_into_page_cache_after_pen_up()
+    public void Stroke_gets_a_retained_visual_after_pen_up()
     {
         RunSTA(() =>
         {
-            var surface = DrawSampleStroke(out var region);
-            int inkPixels = surface.CountInkPixels(region);
-            Assert.True(inkPixels > 50, $"expected ink baked into cache, found {inkPixels} ink pixels in {region.Width}x{region.Height}");
+            var surface = DrawSampleStroke();
+            Assert.Equal(1, surface.StrokeVisualCount);
+        });
+    }
+
+    /// <summary>Pixel-level proof: rendering the surface must produce dark ink pixels.</summary>
+    private static int CountDarkPixels(InkSurface surface)
+    {
+        var rtb = new RenderTargetBitmap(400, 300, 96, 96, PixelFormats.Pbgra32);
+        rtb.Render(surface);
+        var px = new byte[400 * 300 * 4];
+        rtb.CopyPixels(px, 400 * 4, 0);
+        int dark = 0;
+        for (int i = 0; i < px.Length; i += 4)
+            if (px[i + 3] > 0 && px[i] < 128) dark++;
+        return dark;
+    }
+
+    [Fact]
+    public void Rendered_surface_shows_baked_ink_pixels()
+    {
+        RunSTA(() =>
+        {
+            var surface = DrawSampleStroke();
+            int dark = CountDarkPixels(surface);
+            Assert.True(dark > 100, $"expected visible ink, found {dark} dark pixels");
         });
     }
 
     [Fact]
-    public void Undo_removes_baked_ink()
+    public void Undo_removes_the_visual()
     {
         RunSTA(() =>
         {
-            var surface = DrawSampleStroke(out var region);
-            int before = surface.CountInkPixels(region);
+            var surface = DrawSampleStroke();
             Assert.True(surface.Undo.Undo());
-            int after = surface.CountInkPixels(region);
-            Assert.True(before > 50);
-            Assert.Equal(0, after);
+            Assert.Empty(surface.Strokes);
+            Assert.Equal(0, surface.StrokeVisualCount);
+            Assert.Equal(0, CountDarkPixels(surface));
         });
     }
 
     [Fact]
-    public void Clear_page_empties_cache()
+    public void Clear_page_removes_everything()
     {
         RunSTA(() =>
         {
-            var surface = DrawSampleStroke(out var region);
+            var surface = DrawSampleStroke();
             surface.ClearPage();
             Assert.Empty(surface.Strokes);
-            Assert.Equal(0, surface.CountInkPixels(new Box(0, 0, 1200, 800)));
+            Assert.Equal(0, surface.StrokeVisualCount);
+            Assert.Equal(0, CountDarkPixels(surface));
         });
     }
 
     [Fact]
-    public void Load_strokes_rebakes_everything()
+    public void Load_strokes_rebuilds_visuals()
     {
         RunSTA(() =>
         {
-            var surface = DrawSampleStroke(out var region);
+            var surface = DrawSampleStroke();
             var data = surface.SerializeStrokes();
 
             var fresh = new InkSurface();
             fresh.LoadStrokes(data);
             Assert.Single(fresh.Strokes);
-            Assert.True(fresh.CountInkPixels(region) > 50, "restored strokes must re-bake into the cache");
+            Assert.Equal(1, fresh.StrokeVisualCount);
+            Assert.True(CountDarkPixels(fresh) > 100, "restored strokes must render ink");
+        });
+    }
+
+    [Fact]
+    public void Pixel_eraser_splits_and_restores_on_undo()
+    {
+        RunSTA(() =>
+        {
+            var surface = DrawSampleStroke();
+            surface.SetTool(ToolMode.ErasePixel);
+            // erase a hole in the middle of the stroke (which runs (50,50)→(200,110))
+            surface.OnDown(new InkPacket(125, 80, 1.0, PointerKind.Mouse, 100000));
+            surface.OnMove(new InkPacket(126, 81, 1.0, PointerKind.Mouse, 101000));
+            surface.OnUp(new InkPacket(127, 82, 1.0, PointerKind.Mouse, 102000));
+
+            Assert.True(surface.Strokes.Count >= 2, "stroke should be split into pieces");
+            Assert.True(surface.Undo.Undo());
+            Assert.Single(surface.Strokes); // original restored
         });
     }
 }
