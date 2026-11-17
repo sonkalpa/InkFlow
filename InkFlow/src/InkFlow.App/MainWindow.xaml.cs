@@ -19,7 +19,6 @@ public partial class MainWindow : Window
     private readonly InputSettings _settings = new();
     private readonly StylusInputSource _input;
     private readonly DiagnosticsCollector _diag = new();
-    private readonly DispatcherTimer _autosaveTimer = new();
     private readonly DispatcherTimer _statusTimer = new();
     private readonly List<ActiveBrush> _brushes;
     private int _brushIndex;
@@ -39,26 +38,36 @@ public partial class MainWindow : Window
         _input.Move += Surface.OnMove;
         _input.Up += Surface.OnUp;
 
-        // Any content change (stroke added, erase, undo/redo, clear) marks the draft dirty.
-        Surface.Undo.Changed += () => _dirty = true;
+        // Content changes (stroke added, erase, undo/redo, clear) trigger instant save.
+        Surface.Undo.Changed += OnContentChanged;
 
         // Diagnostics taps: subscribed after the surface handlers so they never run first.
         _input.Down += p => _diag.HandlePacket(p);
         _input.Move += p => _diag.HandlePacket(p);
         _input.Up += p => _diag.HandlePacket(p);
 
-        Surface.Undo.Changed += UpdateStatus;
+        Surface.Undo.Changed += OnContentChanged;
 
-        _autosaveTimer.Interval = TimeSpan.FromSeconds(5);
-        _autosaveTimer.Tick += (_, _) => Autosave();
-        _autosaveTimer.Start();
+        // Instant persistence: any content change saves within 300 ms.
+        _saveDebounce.Interval = TimeSpan.FromMilliseconds(300);
+        _saveDebounce.Tick += (_, _) => { _saveDebounce.Stop(); Autosave(); };
 
         _statusTimer.Interval = TimeSpan.FromMilliseconds(250);
         _statusTimer.Tick += (_, _) => RefreshStatus();
         _statusTimer.Start();
 
-        RestoreDraftPrompt();
+        AutoRestoreDraft();
         UpdateStatus();
+    }
+
+    private readonly DispatcherTimer _saveDebounce = new();
+
+    private void OnContentChanged()
+    {
+        _dirty = true;
+        UpdateStatus();
+        _saveDebounce.Stop();
+        _saveDebounce.Start();
     }
 
     private ActiveBrush _brush = new();
@@ -252,16 +261,19 @@ public partial class MainWindow : Window
         catch (IOException) { /* next tick retries */ }
     }
 
-    private void RestoreDraftPrompt()
+    /// <summary>Silently restores the latest draft on launch — no prompt. Clear page for a fresh start.</summary>
+    private void AutoRestoreDraft()
     {
-        var strokes = DraftStore.TryLoadStrokes(DraftStore.DefaultDraftPath());
-        if (strokes == null || strokes.Count == 0) return;
-        if (MessageBox.Show(this,
-                $"An autosaved draft with {strokes.Count} strokes was found. Restore it?",
-                "InkFlow recovery", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+        try
         {
-            Surface.LoadStrokes(File.ReadAllBytes(DraftStore.DefaultDraftPath()));
+            string path = DraftStore.DefaultDraftPath();
+            if (!File.Exists(path)) return;
+            var strokes = DraftStore.TryLoadStrokes(path);
+            if (strokes == null || strokes.Count == 0) return;
+            Surface.LoadStrokes(File.ReadAllBytes(path));
+            StatusStrokes.Text = $"restored {strokes.Count} strokes";
         }
+        catch (IOException) { }
     }
 
     // ---------------- status / chrome ----------------
