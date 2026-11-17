@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\InkFlow.Core\InkFlow.Core.csproj" />
+    <ProjectReference Include="..\InkFlow.Documents\InkFlow.Documents.csproj" />
   </ItemGroup>
 
   <ItemGroup>

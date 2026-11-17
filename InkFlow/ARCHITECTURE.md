@@ -119,16 +119,22 @@ class Page        { PageId Id; Size Size; TemplateKind Template; List<Stroke> St
 class Notebook    { NotebookId Id; string Title; List<Page> Pages; }   // Phase 2
 ```
 
-- Serialization v1: compact binary (little-endian) via `Core/Serialization/StrokeCodec`;
-  doubles truncated to float + pressure to byte — ~10 bytes/point, page of 1,000 strokes
-  ≈ 300 KB. SQLite (Phase 2) stores metadata; page blobs stored as files.
+- Serialization v2: compact binary (little-endian) via `Core/Serialization/StrokeCodec`
+  (~10 bytes/point, doubles truncated to float + pressure to byte); pages wrapped by
+  `Documents/Serialization/PageCodec` ("INK2": page metadata + stroke payload).
+  SQLite (Phase 2) stores metadata **and** page blobs in one database file.
 
-## 5. Storage & recovery (Phase 2+; M1 has file drafts)
+## 5. Storage (M2: `NotebookStore`, SQLite)
 
-- SQLite via `Microsoft.Data.Sqlite` (free, MIT) for notebook/page metadata.
-- Pages stored as binary blobs, written incrementally (append new/changed strokes only).
-- Autosave every N seconds while dirty + on focus loss; crash-safe draft file beside the
-  document; recovery prompt on next launch.
+- SQLite via `Microsoft.Data.Sqlite` (free, MIT) — metadata **and** page blobs in one
+  database file (`%LOCALAPPDATA%\InkFlow\notebooks.db`): metadata + ink commit atomically,
+  backup = single file copy. WAL journal mode so library reads never block the autosave
+  writer; `synchronous=FULL` closes the power-loss corruption window.
+- Page blobs are the compact v2 format (`PageCodec`); corrupt blobs drop the page's ink
+  on load (data loss beats a crash).
+- Autosave hot path: `SavePageStrokes` rewrites only the blob + count in one UPDATE.
+- M1's file drafts (`DraftStore`) remain for the legacy single-canvas draft/recovery path;
+  M2 migration moves that draft into a real notebook.
 
 ## 6. PDF layer (Phase 3, planned)
 

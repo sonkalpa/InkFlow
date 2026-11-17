@@ -31,8 +31,8 @@ Status: ☐ todo · 🔄 in progress · ✅ done · 🚫 dropped
 
 | # | Task | Status | Notes |
 |---|------|--------|-------|
-| 2.1 | SQLite schema + Storage project API | ☐ | |
-| 2.2 | Notebook/page model + document format v2 | ☐ | |
+| 2.1 | SQLite schema + Storage project API | ✅ | `NotebookStore` (Microsoft.Data.Sqlite, WAL); notebooks + pages tables, blobs stored in DB for atomic metadata+ink commits |
+| 2.2 | Notebook/page model + document format v2 | ✅ | `Notebook`/`Page`/`PageSize`/`PageTemplate` in Documents; `PageCodec` v2 wraps stroke codec v1; 16 storage tests green (60 total) |
 | 2.3 | Library UI (list, folders, recents, search) | ☐ | |
 | 2.4 | Page templates renderer | ☐ | |
 | 2.5 | Autosave + recovery + local backup | ☐ | |
