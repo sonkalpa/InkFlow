@@ -67,4 +67,4 @@ listed in `PRD.md §3` and are *not* claimed as achieved until measured (`TASKS.
 
 ## License
 
-TBD (will be an OSI license; no proprietary dependencies are used).
+InkFlow is released under the [MIT License](LICENSE). No proprietary dependencies are used.

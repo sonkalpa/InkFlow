@@ -1,0 +1,36 @@
+name: Feature request
+description: Suggest an idea or improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for the suggestion.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: The user need or pain point.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: dropdown
+    id: milestone
+    attributes:
+      label: Related milestone
+      options:
+        - M1 - Core handwriting
+        - M2 - Notebooks & pages
+        - M3 - PDF annotation
+        - M4 - Lasso, shapes, text
+        - M5 - OCR & search
+        - M6 - Polish & release
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
