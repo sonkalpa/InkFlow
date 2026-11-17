@@ -39,6 +39,9 @@ public partial class MainWindow : Window
         _input.Move += Surface.OnMove;
         _input.Up += Surface.OnUp;
 
+        // Any content change (stroke added, erase, undo/redo, clear) marks the draft dirty.
+        Surface.Undo.Changed += () => _dirty = true;
+
         // Diagnostics taps: subscribed after the surface handlers so they never run first.
         _input.Down += p => _diag.HandlePacket(p);
         _input.Move += p => _diag.HandlePacket(p);
@@ -59,15 +62,6 @@ public partial class MainWindow : Window
     }
 
     private ActiveBrush _brush = new();
-
-    private void AttachDiagnostics()
-    {
-        // Diagnostics taps: subscribe AFTER the surface handlers so they never run first.
-        _input.Down += p => _diag.HandlePacket(p);
-        _input.Move += p => _diag.HandlePacket(p);
-        _input.Up += p => _diag.HandlePacket(p);
-        _dirty = true;
-    }
 
     // ---------------- toolbar ----------------
 
@@ -247,9 +241,9 @@ public partial class MainWindow : Window
 
     // ---------------- autosave / recovery ----------------
 
-    private void Autosave()
+    private void Autosave(bool force = false)
     {
-        if (!_dirty) return;
+        if (!_dirty && !force) return;
         try
         {
             DraftStore.Save(DraftStore.DefaultDraftPath(), Surface.SerializeStrokes());
@@ -292,11 +286,11 @@ public partial class MainWindow : Window
     private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void Maximize_Click(object sender, RoutedEventArgs e) =>
         WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
-    private void Close_Click(object sender, RoutedEventArgs e) { Autosave(); Close(); }
+    private void Close_Click(object sender, RoutedEventArgs e) { Autosave(force: true); Close(); }
 
     protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
     {
-        Autosave();
+        Autosave(force: true);
         base.OnClosing(e);
     }
 }

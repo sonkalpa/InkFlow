@@ -13,4 +13,8 @@
     <ProjectReference Include="..\InkFlow.Input\InkFlow.Input.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Rendering.Tests" />
+  </ItemGroup>
+
 </Project>

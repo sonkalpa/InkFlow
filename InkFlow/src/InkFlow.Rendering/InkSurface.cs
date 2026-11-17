@@ -1,6 +1,8 @@
-﻿using System.Windows;
+﻿using System.IO;
+using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using InkFlow.Core;
 using InkFlow.Input;
 
@@ -35,6 +37,8 @@ public sealed class InkSurface : FrameworkElement
     private List<StrokePoint> _activePts = new();
     private bool _strokeOpen;
     private ulong _nextStrokeId = 1;
+    private Point2 _lastLivePos;
+    private bool _hasLastLive;
 
     // Erase-session state
     private readonly List<Stroke> _sessionRemoved = new();
@@ -51,13 +55,21 @@ public sealed class InkSurface : FrameworkElement
         SizeChanged += (_, _) => OnSizeChanged();
     }
 
-    /// <summary>On resize: recreate the page bitmap and re-bake all strokes (M1 approach).</summary>
+    /// <summary>On resize: recreate the page bitmap and re-bake all strokes, deferred to Background priority.</summary>
     private void OnSizeChanged()
     {
         if (ActualWidth <= 0 || ActualHeight <= 0) return;
-        EnsureBitmap();
-        RebakeRegion(new Box(0, 0, _pageSize.Width, _pageSize.Height));
+        _needsFullRebake = true;
+        Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
+        {
+            if (!_needsFullRebake) return;
+            _needsFullRebake = false;
+            EnsureBitmap();
+            RebakeRegion(new Box(0, 0, _pageSize.Width, _pageSize.Height));
+        });
     }
+
+    private bool _needsFullRebake;
 
     public UndoStack Undo => _undo;
 
@@ -97,6 +109,7 @@ public sealed class InkSurface : FrameworkElement
         _stabilizer.Strength = _settings.StabilizerStrength;
         _activePts.Clear();
         _strokeOpen = true;
+        _hasLastLive = false;
         ExtendStroke(p);
     }
 
@@ -126,6 +139,24 @@ public sealed class InkSurface : FrameworkElement
 
         _undo.Push(new AddStrokeCommand(this, stroke));
         RenderLiveStroke(); // clears the live layer (no open stroke)
+        DebugLogCommit(stroke);
+    }
+
+    /// <summary>Set INKFLOW_DEBUG=1 to log every commit (region size, baked ink pixels) to %TEMP%.</summary>
+    private void DebugLogCommit(Stroke stroke)
+    {
+        if (Environment.GetEnvironmentVariable("INKFLOW_DEBUG") != "1") return;
+        try
+        {
+            int ink = CountInkPixels(stroke.Bounds);
+            File.AppendAllText(
+                Path.Combine(Path.GetTempPath(), "inkflow-debug.log"),
+                $"{DateTime.Now:HH:mm:ss.fff} commit id={stroke.Id} pts={stroke.Points.Count} " +
+                $"bounds=({stroke.Bounds.X0:F0},{stroke.Bounds.Y0:F0})-({stroke.Bounds.X1:F0},{stroke.Bounds.Y1:F0}) " +
+                $"inkPixels={ink}{Environment.NewLine}");
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
     }
 
     private void RenderLiveStroke()
@@ -134,7 +165,17 @@ public sealed class InkSurface : FrameworkElement
 
         if (!_strokeOpen || _activePts.Count == 0) return;
 
-        var (center, pressures) = CatmullRom.Sample(_activePts, 4);
+        // Sub-pixel skip: at high report rates many packets move < 1px.
+        var lastPt = _activePts[^1];
+        var lastPos = new Point2(lastPt.X, lastPt.Y);
+        if (_hasLastLive && lastPos.DistanceTo(_lastLivePos) < 0.5) return;
+        _lastLivePos = lastPos;
+        _hasLastLive = true;
+
+        // Cap per-packet cost: decimate long strokes and lower sampling density,
+        // so geometry rebuild stays O(1)-ish no matter how long the stroke grows.
+        var src = DecimateForLive(_activePts, 512);
+        var (center, pressures) = CatmullRom.Sample(src, SampleDensity(src.Count));
         var half = new double[center.Count];
         for (int i = 0; i < center.Count; i++)
             half[i] = BrushWidth.For(_brush.Kind, _brush.Thickness, pressures[i]) / 2;
@@ -142,17 +183,33 @@ public sealed class InkSurface : FrameworkElement
         var outline = StrokeGeometryBuilder.BuildOutline(center, half);
         if (outline.Count < 3) return;
 
+        ctx.DrawGeometry(LiveBrush(), null, GeometryFromOutline(outline));
+    }
+
+    private static int SampleDensity(int n) => n < 200 ? 4 : n < 800 ? 2 : 1;
+
+    /// <summary>Keeps at most 'max' points (always including the newest), for live rendering.</summary>
+    private static List<StrokePoint> DecimateForLive(List<StrokePoint> pts, int max)
+    {
+        if (pts.Count <= max) return pts;
+        int stride = (pts.Count + max - 1) / max;
+        var decimated = new List<StrokePoint>(max + 2);
+        for (int i = 0; i < pts.Count; i += stride) decimated.Add(pts[i]);
+        if (decimated[^1].TimestampUs != pts[^1].TimestampUs) decimated.Add(pts[^1]);
+        return decimated;
+    }
+
+    private static Geometry GeometryFromOutline(List<Point2> outline)
+    {
         var geo = new StreamGeometry();
         using (var g = geo.Open())
         {
             g.BeginFigure(new Point(outline[0].X, outline[0].Y), true, true);
-            var poly = new PointCollection(outline.Count);
-            for (int i = 1; i < outline.Count; i++) poly.Add(new Point(outline[i].X, outline[i].Y));
-            g.PolyLineTo(poly, true, true);
+            for (int i = 1; i < outline.Count; i++)
+                g.LineTo(new Point(outline[i].X, outline[i].Y), true, false);
         }
         geo.Freeze();
-
-        ctx.DrawGeometry(LiveBrush(), null, geo);
+        return geo;
     }
 
     private Brush LiveBrush()
@@ -510,23 +567,16 @@ public sealed class InkSurface : FrameworkElement
 
     private static Geometry BuildStrokeGeometry(Stroke s)
     {
-        var (center, pressures) = CatmullRom.Sample(s.Points, 4);
+        // committed bakes happen once per stroke — full density, but decimate
+        // extreme-length strokes to keep the single bake bounded
+        var src = s.Points.Count > 4096 ? DecimateForLive(s.Points, 4096) : s.Points;
+        var (center, pressures) = CatmullRom.Sample(src, 4);
         var half = new double[center.Count];
         for (int i = 0; i < center.Count; i++)
             half[i] = BrushWidth.For(s.Brush, s.BaseWidth, pressures[i]) / 2;
         var outline = StrokeGeometryBuilder.BuildOutline(center, half);
         if (outline.Count < 3) return Geometry.Empty;
-
-        var geo = new StreamGeometry();
-        using (var g = geo.Open())
-        {
-            g.BeginFigure(new Point(outline[0].X, outline[0].Y), true, true);
-            var poly = new PointCollection(outline.Count);
-            for (int i = 1; i < outline.Count; i++) poly.Add(new Point(outline[i].X, outline[i].Y));
-            g.PolyLineTo(poly, true, true);
-        }
-        geo.Freeze();
-        return geo;
+        return GeometryFromOutline(outline);
     }
 
     // ---------------- visual plumbing ----------------
@@ -536,4 +586,20 @@ public sealed class InkSurface : FrameworkElement
     {
         0 => _bgVisual, 1 => _cacheVisual, _ => _liveVisual,
     };
+
+    /// <summary>Test/diagnostic hook: counts non-transparent pixels in a region of the page cache.</summary>
+    internal int CountInkPixels(Box region)
+    {
+        if (_cache == null) return -1;
+        int rx = (int)Math.Floor(region.X0 * _pdip);
+        int ry = (int)Math.Floor(region.Y0 * _pdip);
+        int rw = Math.Min(_cache.PixelWidth - rx, (int)Math.Ceiling(region.Width * _pdip));
+        int rh = Math.Min(_cache.PixelHeight - ry, (int)Math.Ceiling(region.Height * _pdip));
+        if (rw <= 0 || rh <= 0) return -1;
+        var px = new byte[rw * rh * 4];
+        _cache.CopyPixels(new Int32Rect(rx, ry, rw, rh), px, rw * 4, 0);
+        int count = 0;
+        for (int i = 3; i < px.Length; i += 4) if (px[i] > 0) count++;
+        return count;
+    }
 }
