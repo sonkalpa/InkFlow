@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>InkFlow</AssemblyName>
+    <RootNamespace>InkFlow.App</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\InkFlow.Core\InkFlow.Core.csproj" />
+    <ProjectReference Include="..\InkFlow.Input\InkFlow.Input.csproj" />
+    <ProjectReference Include="..\InkFlow.Rendering\InkFlow.Rendering.csproj" />
+    <ProjectReference Include="..\InkFlow.Documents\InkFlow.Documents.csproj" />
+    <ProjectReference Include="..\InkFlow.Storage\InkFlow.Storage.csproj" />
+  </ItemGroup>
+
+</Project>

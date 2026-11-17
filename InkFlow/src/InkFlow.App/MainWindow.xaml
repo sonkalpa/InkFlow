@@ -1,0 +1,87 @@
+﻿<Window x:Class="InkFlow.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:r="clr-namespace:InkFlow.Rendering;assembly=InkFlow.Rendering"
+        Title="InkFlow" Width="1280" Height="860"
+        Background="{StaticResource ChromeBg}" Foreground="{StaticResource TextFg}"
+        WindowStartupLocation="CenterScreen"
+        KeyDown="Window_KeyDown">
+
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="34" ResizeBorderThickness="6"
+                  GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+  </WindowChrome.WindowChrome>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="34" />   <!-- title bar -->
+      <RowDefinition Height="Auto" /> <!-- toolbar -->
+      <RowDefinition Height="*" />    <!-- canvas -->
+      <RowDefinition Height="Auto" /> <!-- status -->
+    </Grid.RowDefinitions>
+
+    <!-- title bar -->
+    <Grid Grid.Row="0" Background="{StaticResource ChromeBg}" MouseLeftButtonDown="TitleBar_MouseDown">
+      <TextBlock Text="✍ InkFlow" Margin="14,0,0,0" VerticalAlignment="Center"
+                 FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextFg}" />
+      <StackPanel Orientation="Horizontal"
+                  HorizontalAlignment="Right" VerticalAlignment="Center">
+        <Button Style="{StaticResource ToolButton}" Content="–" Width="40" Click="Minimize_Click"
+                />
+        <Button Style="{StaticResource ToolButton}" Content="▢" Width="40" Click="Maximize_Click" />
+        <Button Style="{StaticResource ToolButton}" Content="✕" Width="40" Click="Close_Click" />
+      </StackPanel>
+    </Grid>
+
+    <!-- floating toolbar -->
+    <Border Grid.Row="1" Style="{StaticResource PanelBorder}" Margin="0,2,0,6"
+            HorizontalAlignment="Center" Panel.ZIndex="10">
+      <StackPanel Orientation="Horizontal">
+
+        <Button x:Name="BtnPen" Style="{StaticResource ActiveToolButton}" Content="✒ Pen"
+                Click="Pen_Click" ToolTip="Pen (P)" />
+        <Button x:Name="BtnEraser" Style="{StaticResource ToolButton}" Content="◌ Eraser"
+                Click="Eraser_Click" ToolTip="Eraser (E) — click again to switch stroke/pixel mode" />
+
+        <Border Width="1" Background="#33FFFFFF" Margin="6,4" />
+
+        <Button Style="{StaticResource ToolButton}" Content="🎨" Click="Color_Click"
+                ToolTip="Ink color" />
+        <Button x:Name="BtnBrush" Style="{StaticResource ToolButton}" Content="Fine tip"
+                Click="Brush_Click" ToolTip="Brush type" />
+
+        <TextBlock Text="size" VerticalAlignment="Center" Margin="6,0,2,0"
+                   Foreground="{StaticResource TextDim}" FontSize="11" />
+        <Slider x:Name="SizeSlider" Width="90" Minimum="1" Maximum="24" Value="3"
+                VerticalAlignment="Center" ValueChanged="SizeSlider_ValueChanged" />
+
+        <Border Width="1" Background="#33FFFFFF" Margin="6,4" />
+
+        <Button Style="{StaticResource ToolButton}" Content="↩" Click="Undo_Click" ToolTip="Undo (Ctrl+Z)" />
+        <Button Style="{StaticResource ToolButton}" Content="↪" Click="Redo_Click" ToolTip="Redo (Ctrl+Y)" />
+        <Button Style="{StaticResource ToolButton}" Content="🗑" Click="Clear_Click" ToolTip="Clear page" />
+
+        <Border Width="1" Background="#33FFFFFF" Margin="6,4" />
+        <Button Style="{StaticResource ToolButton}" Content="⛨ Tablet" Click="Diagnostics_Click"
+                ToolTip="Tablet diagnostics: devices, pressure, report rate" />
+      </StackPanel>
+    </Border>
+
+    <!-- the writing surface -->
+    <r:InkSurface x:Name="Surface" Grid.Row="2" Focusable="True" />
+
+    <!-- status strip -->
+    <Border Grid.Row="3" Background="#FF191A1F" Padding="10,4">
+      <StackPanel Orientation="Horizontal">
+        <TextBlock x:Name="StatusPressure" Text="pressure: —" FontSize="11"
+                   Foreground="{StaticResource TextDim}" Margin="0,0,16,0" />
+        <TextBlock x:Name="StatusRate" Text="report rate: —" FontSize="11"
+                   Foreground="{StaticResource TextDim}" Margin="0,0,16,0" />
+        <TextBlock x:Name="StatusTool" Text="tool: pen" FontSize="11"
+                   Foreground="{StaticResource TextDim}" Margin="0,0,16,0" />
+        <TextBlock x:Name="StatusStrokes" Text="strokes: 0" FontSize="11"
+                   Foreground="{StaticResource TextDim}" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

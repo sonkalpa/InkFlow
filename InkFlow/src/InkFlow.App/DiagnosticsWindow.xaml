@@ -1,0 +1,73 @@
+<Window x:Class="InkFlow.App.DiagnosticsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Tablet diagnostics" Width="520" Height="560"
+        Background="{StaticResource ChromeBg}" Foreground="{StaticResource TextFg}"
+        WindowStartupLocation="CenterOwner">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="16">
+
+      <TextBlock Text="Devices" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,6" />
+      <ListBox x:Name="DeviceList" Height="90" Background="#FF26272D" BorderThickness="0"
+               Foreground="{StaticResource TextFg}" FontSize="12" />
+
+      <TextBlock Text="Live pen test" FontSize="14" FontWeight="SemiBold" Margin="0,14,0,6" />
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="150" />
+        </Grid.ColumnDefinitions>
+        <!-- pressure plot -->
+        <Border Background="#FF26272D" CornerRadius="8" Padding="4" Height="120">
+          <Canvas x:Name="PressurePlot" ClipToBounds="True" />
+        </Border>
+        <StackPanel Grid.Column="1" Margin="10,0,0,0">
+          <TextBlock Text="Pressure" FontSize="11" Foreground="{StaticResource TextDim}" />
+          <ProgressBar x:Name="PressureBar" Height="16" Minimum="0" Maximum="1" />
+          <TextBlock x:Name="PressureValue" Text="—" FontSize="20" FontWeight="SemiBold" Margin="0,4,0,0" />
+          <TextBlock Text="Report rate" FontSize="11" Foreground="{StaticResource TextDim}" Margin="0,10,0,0" />
+          <TextBlock x:Name="RateValue" Text="—" FontSize="20" FontWeight="SemiBold" />
+          <TextBlock x:Name="PacketCount" Text="packets: 0" FontSize="11"
+                     Foreground="{StaticResource TextDim}" Margin="0,6,0,0" />
+        </StackPanel>
+      </Grid>
+
+      <TextBlock Text="Write on the canvas behind this window to test your pen." FontSize="11"
+                 Foreground="{StaticResource TextDim}" Margin="0,6,0,0" />
+
+      <TextBlock Text="Input settings" FontSize="14" FontWeight="SemiBold" Margin="0,16,0,6" />
+
+      <CheckBox x:Name="PressureEnabled" Content="Pressure-sensitive width"
+                IsChecked="True" Checked="Pressure_Changed" Unchecked="Pressure_Changed" />
+      <CheckBox x:Name="PalmRejection" Content="Palm rejection (ignore touch while pen in range)"
+                IsChecked="True" Checked="Palm_Changed" Unchecked="Palm_Changed" Margin="0,6,0,0" />
+
+      <TextBlock Text="Pressure curve" FontSize="12" Margin="0,10,0,2" Foreground="{StaticResource TextDim}" />
+      <ComboBox x:Name="CurveCombo" Width="180" HorizontalAlignment="Left"
+                SelectionChanged="Curve_Changed" SelectedIndex="0">
+        <ComboBoxItem Content="Linear" />
+        <ComboBoxItem Content="Gamma" />
+      </ComboBox>
+
+      <TextBlock Text="Gamma (higher = light presses produce thicker lines)" FontSize="11"
+                 Foreground="{StaticResource TextDim}" Margin="0,10,0,2" />
+      <Slider x:Name="GammaSlider" Minimum="0.3" Maximum="3" Value="1"
+              ValueChanged="Gamma_Changed" />
+
+      <TextBlock Text="Minimum pressure" FontSize="11" Foreground="{StaticResource TextDim}" Margin="0,10,0,2" />
+      <Slider x:Name="MinPressure" Minimum="0" Maximum="1" Value="0"
+              ValueChanged="MinPressure_Changed" />
+      <TextBlock Text="Maximum pressure" FontSize="11" Foreground="{StaticResource TextDim}" Margin="0,10,0,2" />
+      <Slider x:Name="MaxPressure" Minimum="0" Maximum="1" Value="1"
+              ValueChanged="MaxPressure_Changed" />
+
+      <TextBlock Text="Stroke stabilization (lower = raw, higher = smoother)" FontSize="11"
+                 Foreground="{StaticResource TextDim}" Margin="0,10,0,2" />
+      <Slider x:Name="Stabilizer" Minimum="0" Maximum="0.9" Value="0.45"
+              ValueChanged="Stabilizer_Changed" />
+
+      <Button Content="Close" Width="90" Margin="0,18,0,0" HorizontalAlignment="Right"
+              Click="Close_Click" Style="{StaticResource ToolButton}" />
+    </StackPanel>
+  </ScrollViewer>
+</Window>

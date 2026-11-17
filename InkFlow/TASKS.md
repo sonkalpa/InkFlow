@@ -23,8 +23,8 @@ Status: ☐ todo · 🔄 in progress · ✅ done · 🚫 dropped
 | 1.15 | App: tablet diagnostics panel UI | ✅ | |
 | 1.16 | App: autosave draft + recovery prompt | ✅ | |
 | 1.17 | Tests: geometry, smoothing, pressure, codec, undo, eraser | ✅ | |
-| 1.18 | Build green + test suite green | ✅ | `dotnet build` + `dotnet test` |
-| 1.19 | Manual verification on real tablet (user) | 🔄 | PRD §7 checklist |
+| 1.18 | Build green + test suite green | ✅ | 34/34 tests pass |
+| 1.19 | Manual verification on real tablet (user) | 🔄 | App running on user's desktop now |
 | 1.20 | Publish measured performance numbers | ☐ | after 1.19 |
 
 ## M2 — Notebook experience
