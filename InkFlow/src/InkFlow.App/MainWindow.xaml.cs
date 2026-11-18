@@ -131,11 +131,22 @@ public partial class MainWindow : Window
         ShowLibrary();
     }
 
+    private void NavAll_Click(object sender, RoutedEventArgs e) { _libraryFilter = "All"; RefreshLibrary(); }
+    private void NavRecent_Click(object sender, RoutedEventArgs e) { _libraryFilter = "Recent"; RefreshLibrary(); }
+    private void NavFavorites_Click(object sender, RoutedEventArgs e) { _libraryFilter = "Favorites"; RefreshLibrary(); }
+    private void NavFolders_Click(object sender, RoutedEventArgs e) { _libraryFilter = "Folders"; RefreshLibrary(); }
+    private void NavTrash_Click(object sender, RoutedEventArgs e) { _libraryFilter = "Trash"; RefreshLibrary(); }
+    private void NavSettings_Click(object sender, RoutedEventArgs e)
+    {
+        MessageBox.Show(this, "Settings coming soon.", "InkFlow", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
     // Phase 2: notebook storage
     private readonly NotebookStore _store;
     private Notebook? _notebook;
     private int _pageIndex;
     private bool _loadingPage;
+    private string _libraryFilter = "All";
 
     public MainWindow()
     {
@@ -219,8 +230,16 @@ public partial class MainWindow : Window
     {
         if (NotebookList is null) return;
         var search = SearchBox?.Text?.Trim() ?? "";
+        var summaries = _store.ListNotebooks();
+        // filter
+        IEnumerable<NotebookSummary> filtered = summaries;
+        if (_libraryFilter == "Favorites") filtered = summaries.Where(s => _store.LoadNotebook(s.Id)?.Favorite == true);
+        else if (_libraryFilter == "Recent") filtered = summaries.OrderByDescending(s => s.ModifiedUtc).Take(10);
+        else if (_libraryFilter == "Folders") filtered = summaries;
+        else if (_libraryFilter == "Trash") filtered = Enumerable.Empty<NotebookSummary>();
+
         var cards = new List<NotebookCard>();
-        foreach (var s in _store.ListNotebooks())
+        foreach (var s in filtered)
         {
             if (!string.IsNullOrEmpty(search) &&
                 s.Title.IndexOf(search, StringComparison.OrdinalIgnoreCase) < 0) continue;
