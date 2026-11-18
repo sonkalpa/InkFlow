@@ -48,7 +48,7 @@
           <Border Width="1" Background="{StaticResource BorderBrush}" Margin="6,4" />
           <Button x:Name="BtnColor" Style="{StaticResource ToolButton}" FontFamily="Segoe MDL2 Assets" FontSize="16" Click="Color_Click" ToolTip="Color">
             <StackPanel Orientation="Horizontal">
-              <TextBlock Text="&#xE790;" Margin="0,0,6,0" VerticalAlignment="Center" />
+              <TextBlock Text="&#xE790;" FontFamily="Segoe MDL2 Assets" FontSize="16" Margin="0,0,6,0" VerticalAlignment="Center" />
               <Border x:Name="ColorSwatch" Width="16" Height="16" CornerRadius="8"
                       Background="#FF1B1F2A" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" />
             </StackPanel>
