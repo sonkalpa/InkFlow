@@ -106,31 +106,31 @@
               <TextBlock Text="Digital notebook" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0" />
             </StackPanel>
             <StackPanel Grid.Row="1" Margin="10,4">
-              <Button Style="{StaticResource NavItemActive}" Click="NavAll_Click">
+              <Button x:Name="NavAllBtn" Style="{StaticResource NavItemActive}" Click="NavAll_Click">
                 <StackPanel Orientation="Horizontal">
                   <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" Text="&#xE8F1;" Margin="0,0,10,0" VerticalAlignment="Center" />
                   <TextBlock Text="All Notes" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
-              <Button Style="{StaticResource NavItem}" Click="NavRecent_Click">
+              <Button x:Name="NavRecentBtn" Style="{StaticResource NavItem}" Click="NavRecent_Click">
                 <StackPanel Orientation="Horizontal">
                   <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" Text="&#xE823;" Margin="0,0,10,0" VerticalAlignment="Center" />
                   <TextBlock Text="Recent" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
-              <Button Style="{StaticResource NavItem}" Click="NavFavorites_Click">
+              <Button x:Name="NavFavoritesBtn" Style="{StaticResource NavItem}" Click="NavFavorites_Click">
                 <StackPanel Orientation="Horizontal">
                   <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" Text="&#xE734;" Margin="0,0,10,0" VerticalAlignment="Center" />
                   <TextBlock Text="Favorites" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
-              <Button Style="{StaticResource NavItem}" Click="NavFolders_Click">
+              <Button x:Name="NavFoldersBtn" Style="{StaticResource NavItem}" Click="NavFolders_Click">
                 <StackPanel Orientation="Horizontal">
                   <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" Text="&#xE8B7;" Margin="0,0,10,0" VerticalAlignment="Center" />
                   <TextBlock Text="Folders" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
-              <Button Style="{StaticResource NavItem}" Click="NavTrash_Click">
+              <Button x:Name="NavTrashBtn" Style="{StaticResource NavItem}" Click="NavTrash_Click">
                 <StackPanel Orientation="Horizontal">
                   <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" Text="&#xE74D;" Margin="0,0,10,0" VerticalAlignment="Center" />
                   <TextBlock Text="Trash" VerticalAlignment="Center" />
@@ -138,7 +138,7 @@
               </Button>
             </StackPanel>
             <StackPanel Grid.Row="2" Margin="10,4,10,16">
-              <Button Style="{StaticResource NavItem}" Click="NavSettings_Click">
+              <Button x:Name="NavSettingsBtn" Style="{StaticResource NavItem}" Click="NavSettings_Click">
                 <StackPanel Orientation="Horizontal">
                   <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="16" Text="&#xE713;" Margin="0,0,10,0" VerticalAlignment="Center" />
                   <TextBlock Text="Settings" VerticalAlignment="Center" />
@@ -211,6 +211,9 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </ScrollViewer>
+          <TextBlock x:Name="EmptyState" Text="Nothing here yet." FontSize="14"
+                     Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"
+                     VerticalAlignment="Center" Visibility="Collapsed" />
         </Grid>
       </Grid>
     </Grid>

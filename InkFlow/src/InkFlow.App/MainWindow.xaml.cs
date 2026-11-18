@@ -131,11 +131,25 @@ public partial class MainWindow : Window
         ShowLibrary();
     }
 
-    private void NavAll_Click(object sender, RoutedEventArgs e) { _libraryFilter = "All"; RefreshLibrary(); }
-    private void NavRecent_Click(object sender, RoutedEventArgs e) { _libraryFilter = "Recent"; RefreshLibrary(); }
-    private void NavFavorites_Click(object sender, RoutedEventArgs e) { _libraryFilter = "Favorites"; RefreshLibrary(); }
-    private void NavFolders_Click(object sender, RoutedEventArgs e) { _libraryFilter = "Folders"; RefreshLibrary(); }
-    private void NavTrash_Click(object sender, RoutedEventArgs e) { _libraryFilter = "Trash"; RefreshLibrary(); }
+    private void NavAll_Click(object sender, RoutedEventArgs e) { _libraryFilter = "All"; UpdateNavActive(); RefreshLibrary(); }
+    private void NavRecent_Click(object sender, RoutedEventArgs e) { _libraryFilter = "Recent"; UpdateNavActive(); RefreshLibrary(); }
+    private void NavFavorites_Click(object sender, RoutedEventArgs e) { _libraryFilter = "Favorites"; UpdateNavActive(); RefreshLibrary(); }
+    private void NavFolders_Click(object sender, RoutedEventArgs e) { _libraryFilter = "Folders"; UpdateNavActive(); RefreshLibrary(); }
+    private void NavTrash_Click(object sender, RoutedEventArgs e) { _libraryFilter = "Trash"; UpdateNavActive(); RefreshLibrary(); }
+
+    private void UpdateNavActive()
+    {
+        var map = new Dictionary<string, Button>
+        {
+            ["All"] = NavAllBtn, ["Recent"] = NavRecentBtn, ["Favorites"] = NavFavoritesBtn,
+            ["Folders"] = NavFoldersBtn, ["Trash"] = NavTrashBtn,
+        };
+        foreach (var kv in map)
+        {
+            kv.Value.Style = kv.Key == _libraryFilter
+                ? (Style)FindResource("NavItemActive") : (Style)FindResource("NavItem");
+        }
+    }
     private void NavSettings_Click(object sender, RoutedEventArgs e)
     {
         MessageBox.Show(this, "Settings coming soon.", "InkFlow", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -258,6 +272,7 @@ public partial class MainWindow : Window
         cards = cards.OrderBy(c => _store.LoadNotebook(c.Id)?.Favorite == true ? 0 : 1)
                     .ThenBy(c => c.Title).ToList();
         NotebookList.ItemsSource = cards;
+        if (EmptyState != null) EmptyState.Visibility = cards.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private static Color ColorFromPacked(RgbaColor c) => Color.FromArgb(c.A, c.R, c.G, c.B);
