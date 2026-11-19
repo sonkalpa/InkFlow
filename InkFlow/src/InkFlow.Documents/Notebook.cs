@@ -10,6 +10,10 @@ public sealed class Notebook
     public bool Favorite { get; set; }
     public DateTimeOffset CreatedUtc { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset ModifiedUtc { get; set; } = DateTimeOffset.UtcNow;
+    /// <summary>Set while the notebook sits in Trash; null for live notebooks.</summary>
+    public DateTimeOffset? DeletedUtc { get; set; }
+    /// <summary>Last time the notebook was opened (Recent ordering), not when it was edited.</summary>
+    public DateTimeOffset? LastOpenedUtc { get; set; }
 }
 
 /// <summary>
@@ -23,4 +27,6 @@ public readonly record struct NotebookSummary(
     bool Favorite,
     int PageCount,
     DateTimeOffset CreatedUtc,
-    DateTimeOffset ModifiedUtc);
+    DateTimeOffset ModifiedUtc,
+    DateTimeOffset? DeletedUtc = null,
+    DateTimeOffset? LastOpenedUtc = null);

@@ -39,6 +39,17 @@ and a commit+push.
 - [ ] Continuous scroll + page navigation polish
 - [ ] Custom page size/color UI
 
+## Phase 2.5 — UI rebuild: icons, sidebar, settings, theming (current)
+
+- [x] Lucide vector icon system (no icon fonts, no font-dependency; tooltips on icon-only controls)
+- [x] Live Light/Dark/System theme with `{DynamicResource}` palette
+- [x] Sidebar views: All / Recent / Favorites / Folders / Trash all functional + persisted
+- [x] Soft delete (Trash) with restore and confirmed permanent delete
+- [x] Settings page: appearance, editor, notebook, storage and about — real, persisted values
+- [x] Settings persistence (atomic JSON, immediate write), slider track-click fix
+- [x] Themed control templates + dialogs; app-wide crash logging
+- [x] Full button audit + interactive verification; 76/76 tests, 0 warnings in Debug and Release
+
 ## Phase 3 — PDF annotation
 
 - PDF import, PDFium rendering under the ink cache layer

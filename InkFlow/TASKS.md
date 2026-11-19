@@ -39,7 +39,21 @@ Status: ☐ todo · 🔄 in progress · ✅ done · 🚫 dropped
 | 2.6 | Page management UI (prev/next, new, delete, template picker) | ✅ | Toolbar buttons + PageUp/PageDown/Ctrl+N; template ComboBox |
 | 2.7 | Notebook workspace (open notebook, load pages) | ✅ | Library ↔ workspace view swap; page switching preserves ink |
 
-*(M3–M6 task tables are created at the start of each milestone.)*
+## M3 — UI rebuild: icons, sidebar, settings, theming
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| 3.1 | Root-cause icon failure (glyph tofu) | ✅ | Implicit `TextBlock` style overrode `FontFamily` on icon text runs; icon fonts abandoned entirely |
+| 3.2 | Lucide vector icon system (`Controls/Icon.cs`, `Themes/Icons.xaml`) | ✅ | 24×24 embedded `Geometry`, theme-independent, no font dependency; tooltips on all icon-only buttons |
+| 3.3 | Live theming (`ThemeManager` + `{DynamicResource}` palette) | ✅ | Light/Dark/System; System follows registry `AppsUseLightTheme` polled every 10 s |
+| 3.4 | Sidebar views functional (All/Recent/Favorites/Folders/Trash) | ✅ | Real activity timestamps for Recent, live + persisted; soft delete via `deleted_utc`; trash restore/purge with confirmation; folder create/rename/delete/move |
+| 3.5 | Settings page (Appearance / Pen / Notebooks / Storage / About) | ✅ | Every control writes `settings.json` atomically and immediately; verified per-control |
+| 3.6 | Settings persistence bug (slider track click) | ✅ | `PenThicknessSlider_ValueChanged` now calls `PersistSettings()` |
+| 3.7 | Themed control templates (ComboBox/Slider/CheckBox/Menu/ContextMenu) | ✅ | Stock chrome replaced in `App.xaml` |
+| 3.8 | Themed dialogs (`Dialogs.cs`) + crash log (`crash.log`) | ✅ | `MessageBox.Show` call sites replaced |
+| 3.9 | Verification: interactive pass (sidebar, search, keyboard, settings, favorites, trash) | ✅ | Real clicks + UIA; 76/76 tests; Debug+Release 0 warnings/0 errors |
+
+*(M4+ task tables are created at the start of each milestone.)*
 
 ---
 

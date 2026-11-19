@@ -156,7 +156,7 @@ public sealed class StylusInputSource
 
     // ---- Touch (palm rejection & pan-only policy) -------------------------
 
-    private void OnTouchDown(object sender, TouchEventArgs e)
+    private void OnTouchDown(object? sender, TouchEventArgs e)
     {
         if (PenSupersedesTouch) { e.Handled = true; return; }
         // M1: touch behaves like a mouse-drawn stroke (fixed width).
@@ -167,7 +167,7 @@ public sealed class StylusInputSource
         e.Handled = true;
     }
 
-    private void OnTouchMove(object sender, TouchEventArgs e)
+    private void OnTouchMove(object? sender, TouchEventArgs e)
     {
         if (!_drawing || _active != PointerKind.Touch) { e.Handled = true; return; }
         var p = e.GetTouchPoint(_el).Position;
@@ -175,7 +175,7 @@ public sealed class StylusInputSource
         e.Handled = true;
     }
 
-    private void OnTouchUp(object sender, TouchEventArgs e)
+    private void OnTouchUp(object? sender, TouchEventArgs e)
     {
         if (_active == PointerKind.Touch)
         {

@@ -183,4 +183,218 @@ public class NotebookStoreTests : IDisposable
         Assert.NotNull(loaded);
         Assert.Empty(loaded!.Pages[0].Strokes);   // data loss, not a crash
     }
+
+    // ── Phase 2 (final): trash, folders, duplicates, activity ────────────────
+
+    [Fact]
+    public void CreateNotebook_AppliesTemplateSizeAndFolder()
+    {
+        Notebook nb = _lib.Store.CreateNotebook("A4 grid", PageTemplate.Graph, PageSize.A4, "School/Math");
+
+        Assert.Equal(PageTemplate.Graph, nb.Pages[0].Template);
+        Assert.Equal(PageSize.A4, nb.Pages[0].Size);
+        Assert.Equal("School/Math", nb.Folder);
+
+        Notebook? loaded = _lib.Store.LoadNotebook(nb.Id);
+        Assert.Equal(PageTemplate.Graph, loaded!.Pages[0].Template);
+        Assert.Equal(PageSize.A4, loaded.Pages[0].Size);
+        Assert.Contains("School", _lib.Store.ListFolders());
+        Assert.Contains("School/Math", _lib.Store.ListFolders());
+    }
+
+    [Fact]
+    public void Trash_IsSoftDelete_RestoreAndPurgeBehave()
+    {
+        Notebook nb = _lib.Store.CreateNotebook("Doomed");
+        Guid pageId = nb.Pages[0].Id;
+
+        Assert.True(_lib.Store.TrashNotebook(nb.Id));
+        Assert.Empty(_lib.Store.ListNotebooks());
+        NotebookSummary trashed = Assert.Single(_lib.Store.ListTrash());
+        Assert.Equal(nb.Id, trashed.Id);
+        Assert.NotNull(trashed.DeletedUtc);
+
+        // Ink survives a trip to Trash.
+        Assert.NotNull(_lib.Store.LoadPageBlob(pageId));
+
+        Assert.True(_lib.Store.RestoreNotebook(nb.Id));
+        Assert.Single(_lib.Store.ListNotebooks());
+        Assert.Empty(_lib.Store.ListTrash());
+
+        _lib.Store.TrashNotebook(nb.Id);
+        Assert.True(_lib.Store.PurgeNotebook(nb.Id));
+        Assert.Empty(_lib.Store.ListTrash());
+        Assert.Null(_lib.Store.LoadNotebook(nb.Id));
+        Assert.Null(_lib.Store.LoadPageBlob(pageId));   // cascade purge
+    }
+
+    [Fact]
+    public void EmptyTrash_RemovesOnlyTrashedNotebooks()
+    {
+        Notebook keep = _lib.Store.CreateNotebook("keep");
+        Notebook drop = _lib.Store.CreateNotebook("drop");
+        _lib.Store.TrashNotebook(drop.Id);
+
+        Assert.Equal(1, _lib.Store.EmptyTrash());
+
+        Assert.Equal(keep.Id, Assert.Single(_lib.Store.ListNotebooks()).Id);
+        Assert.Empty(_lib.Store.ListTrash());
+    }
+
+    [Fact]
+    public void Folders_Persist_SupportNesting_RenameAndSafeDelete()
+    {
+        _lib.Store.CreateFolder("School");
+        _lib.Store.CreateFolder("School/Math");
+        Notebook nb = _lib.Store.CreateNotebook("Algebra", folder: "School/Math");
+
+        var folders = _lib.Store.ListFolders();
+        Assert.Contains("School", folders);
+        Assert.Contains("School/Math", folders);
+
+        Assert.True(_lib.Store.RenameFolder("School/Math", "Mathematics"));
+        Assert.Equal("School/Mathematics", _lib.Store.LoadNotebook(nb.Id)!.Folder);
+        Assert.Contains("School/Mathematics", _lib.Store.ListFolders());
+        Assert.DoesNotContain("School/Math", _lib.Store.ListFolders());
+
+        // Deleting a folder moves notes up — it never deletes ink.
+        Assert.True(_lib.Store.DeleteFolder("School/Mathematics"));
+        Assert.Equal("School", _lib.Store.LoadNotebook(nb.Id)!.Folder);
+        Assert.DoesNotContain("School/Mathematics", _lib.Store.ListFolders());
+        Assert.NotNull(_lib.Store.LoadNotebook(nb.Id));
+    }
+
+    [Fact]
+    public void DuplicateNotebook_CopiesMetadataPagesAndStrokes()
+    {
+        Notebook src = _lib.Store.CreateNotebook("Original", PageTemplate.DotGrid, PageSize.A4, "Ideas");
+        var stroke = new Stroke { Id = 7, BaseWidth = 3 };
+        stroke.Points.Add(new StrokePoint(1, 1, 0.5, 0));
+        stroke.Points.Add(new StrokePoint(5, 5, 1.0, 100));
+        stroke.RecomputeBounds(1);
+        var page2 = new Page { Title = "Inked", Strokes = { stroke } };
+        _lib.Store.AddPage(src.Id, page2);
+
+        Notebook? copy = _lib.Store.DuplicateNotebook(src.Id);
+
+        Assert.NotNull(copy);
+        Assert.NotEqual(src.Id, copy!.Id);
+        Assert.Equal("Original (copy)", copy.Title);
+        Assert.Equal("Ideas", copy.Folder);
+        Assert.Equal(2, copy.Pages.Count);
+        Assert.NotEqual(src.Pages[0].Id, copy.Pages[0].Id);
+        Assert.Equal(PageTemplate.DotGrid, copy.Pages[0].Template);
+        Assert.Single(copy.Pages[1].Strokes);
+        Assert.Equal(7ul, copy.Pages[1].Strokes[0].Id);
+
+        Notebook? reloaded = _lib.Store.LoadNotebook(copy.Id);
+        Assert.Equal(2, reloaded!.Pages.Count);
+        Assert.Single(reloaded.Pages[1].Strokes);
+    }
+
+    [Fact]
+    public void DuplicatePage_InsertsCopyAfterOriginal_WithInk()
+    {
+        Notebook nb = _lib.Store.CreateNotebook("Notes");
+        var p2 = new Page { Title = "second" };
+        var stroke = new Stroke { Id = 11 };
+        stroke.Points.Add(new StrokePoint(2, 2, 1, 0));
+        stroke.RecomputeBounds(1);
+        p2.Strokes.Add(stroke);
+        _lib.Store.AddPage(nb.Id, p2);
+
+        Page? copy = _lib.Store.DuplicatePage(p2.Id);
+
+        Assert.NotNull(copy);
+        Assert.NotEqual(p2.Id, copy!.Id);
+        Notebook loaded = _lib.Store.LoadNotebook(nb.Id)!;
+        Assert.Equal(3, loaded.Pages.Count);
+        Assert.Equal("second", loaded.Pages[1].Title);
+        Assert.Equal(copy.Id, loaded.Pages[2].Id);
+        Assert.Single(loaded.Pages[2].Strokes);
+    }
+
+    [Fact]
+    public void MovePage_ReordersAndRenumbersWithoutDuplicates()
+    {
+        Notebook nb = _lib.Store.CreateNotebook("N");
+        var p2 = new Page { Title = "second" };
+        var p3 = new Page { Title = "third" };
+        _lib.Store.AddPage(nb.Id, p2);
+        _lib.Store.AddPage(nb.Id, p3);
+
+        _lib.Store.MovePage(p3.Id, 0);
+
+        Notebook loaded = _lib.Store.LoadNotebook(nb.Id)!;
+        Assert.Equal(new[] { "third", "Page 1", "second" },
+            loaded.Pages.Select(p => p.Title).ToArray());
+    }
+
+    [Fact]
+    public void MarkOpened_UpdatesRecentTimestamp_AndPersists()
+    {
+        Notebook nb = _lib.Store.CreateNotebook("Recent");
+        Assert.Null(_lib.Store.ListNotebooks().Single().LastOpenedUtc);
+
+        _lib.Store.MarkOpened(nb.Id);
+
+        Assert.NotNull(_lib.Store.ListNotebooks().Single().LastOpenedUtc);
+
+        using var reopened = NotebookStore.Open(_lib.DbPath);
+        Assert.NotNull(reopened.ListNotebooks().Single().LastOpenedUtc);
+    }
+
+    [Fact]
+    public void SavePageStrokes_UpdatesNotebookModifiedTime()
+    {
+        Notebook nb = _lib.Store.CreateNotebook("N");
+        DateTimeOffset before = _lib.Store.ListNotebooks().Single().ModifiedUtc;
+        Thread.Sleep(20);
+
+        _lib.Store.SavePageStrokes(nb.Pages[0].Id, PageCodec.Encode(new Page()), 0);
+
+        Assert.True(_lib.Store.ListNotebooks().Single().ModifiedUtc > before);
+    }
+
+    [Fact]
+    public void GetStats_CountsLiveTrashedAndDatabaseBytes()
+    {
+        _lib.Store.CreateNotebook("A");
+        Notebook b = _lib.Store.CreateNotebook("B");
+        _lib.Store.AddPage(b.Id, new Page());
+        Notebook c = _lib.Store.CreateNotebook("C");
+        _lib.Store.TrashNotebook(c.Id);
+
+        LibraryStats stats = _lib.Store.GetStats();
+
+        Assert.Equal(2, stats.Notebooks);
+        Assert.Equal(3, stats.Pages);
+        Assert.Equal(1, stats.TrashedNotebooks);
+        Assert.True(stats.DatabaseBytes > 0);
+    }
+
+    [Fact]
+    public void BackupTo_ProducesReadableLibrary()
+    {
+        Notebook nb = _lib.Store.CreateNotebook("Backed up");
+        _lib.Store.AddPage(nb.Id, new Page { Title = "extra" });
+        string backup = Path.Combine(Path.GetDirectoryName(_lib.DbPath)!, "backup.db");
+
+        _lib.Store.BackupTo(backup);
+
+        using var copy = NotebookStore.Open(backup);
+        NotebookSummary summary = Assert.Single(copy.ListNotebooks());
+        Assert.Equal("Backed up", summary.Title);
+        Assert.Equal(2, summary.PageCount);
+    }
+
+    [Fact]
+    public void SchemaMigration_IsIdempotent_OnReopen()
+    {
+        _lib.Store.CreateFolder("X");
+        using var reopened = NotebookStore.Open(_lib.DbPath);
+
+        Assert.Contains("X", reopened.ListFolders());
+        Assert.Empty(reopened.ListNotebooks());
+    }
 }

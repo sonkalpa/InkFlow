@@ -181,3 +181,20 @@ class Notebook    { NotebookId Id; string Title; List<Page> Pages; }   // Phase 
 - Workspace view: page navigation, add/duplicate/delete page, template picker, full-screen not yet.
 - Autosave: 300 ms debounced `SavePageStrokes` on edit; force-save on page switch/close.
 - Templates rendered in `InkSurface.DrawBackground` (background visual only).
+
+## 13. UI layer (Phase 2.5 rebuild)
+
+- **Icons** — `Controls/Icon.cs` renders embedded Lucide 24×24 `Geometry` (from `Themes/Icons.xaml`)
+  inside a `FrameworkElement`; no icon font, no `FontFamily` dependency, so no XAML style can ever
+  turn glyphs into tofu. Icon-only controls carry `ToolTip` + automation names.
+- **Theming** — `ThemeManager.Apply("Light"|"Dark"|"System")` swaps frozen palette brushes in
+  `Application.Resources`; all UI references use `{DynamicResource}` so the swap repaints live.
+  "System" re-reads the registry `AppsUseLightTheme` value on a 10 s timer.
+- **Settings** — `AppSettings` (JSON, `%LOCALAPPDATA%\InkFlow\settings.json`) written atomically by
+  `PersistSettings()` from every settings handler (immediate, not on close). Covers theme, default
+  tool/colour/thickness/highlighter, page template + size, default folder, restore-last-notebook.
+- **Trash & folders** — soft delete (`deleted_utc` on `notebooks`), `last_opened_utc` for Recent,
+  `folders` table; additive `ALTER TABLE` migrations keep existing databases valid.
+  `DeleteNotebook` (hard) remains for tests; UI uses `TrashNotebook` / `PurgeNotebook`.
+- **Dialogs** — `Dialogs.cs` builds themed modal windows programmatically (confirm has optional
+  `okText`); replaces `MessageBox.Show`. App-wide unhandled-exception log: `crash.log`.

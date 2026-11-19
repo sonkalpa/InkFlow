@@ -10,6 +10,7 @@
     <AssemblyName>InkFlow</AssemblyName>
     <RootNamespace>InkFlow.App</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Version>0.2.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
