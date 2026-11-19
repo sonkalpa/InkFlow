@@ -1,4 +1,4 @@
-﻿<Window x:Class="InkFlow.App.MainWindow"
+<Window x:Class="InkFlow.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:r="clr-namespace:InkFlow.Rendering;assembly=InkFlow.Rendering"
@@ -28,9 +28,9 @@
                  FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextBrush}" />
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
                   WindowChrome.IsHitTestVisibleInChrome="True">
-        <Button Style="{StaticResource ToolButton}" FontFamily="Segoe MDL2 Assets" Content="&#xE921;" Width="40" Click="Minimize_Click" ToolTip="Minimize" />
-        <Button Style="{StaticResource ToolButton}" FontFamily="Segoe MDL2 Assets" Content="&#xE922;" Width="40" Click="Maximize_Click" ToolTip="Maximize" />
-        <Button Style="{StaticResource ToolButton}" FontFamily="Segoe MDL2 Assets" Content="&#xE8BB;" Width="40" Click="Close_Click" ToolTip="Close" />
+        <Button Style="{StaticResource CaptionButton}" FontFamily="Segoe MDL2 Assets" Content="&#xE921;" Click="Minimize_Click" ToolTip="Minimize" />
+        <Button Style="{StaticResource CaptionButton}" FontFamily="Segoe MDL2 Assets" Content="&#xE922;" Click="Maximize_Click" ToolTip="Maximize" />
+        <Button Style="{StaticResource CaptionCloseButton}" FontFamily="Segoe MDL2 Assets" Content="&#xE8BB;" Click="Close_Click" ToolTip="Close" />
       </StackPanel>
     </Grid>
 
