@@ -18,6 +18,80 @@
   </WindowChrome.WindowChrome>
 
   <Grid>
+    <Grid.Resources>
+      <Style x:Key="InkFlowSizeSlider" TargetType="Slider">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="IsMoveToPointEnabled" Value="True"/>
+        <Setter Property="SmallChange" Value="1"/>
+        <Setter Property="LargeChange" Value="5"/>
+        <Setter Property="Width" Value="120"/>
+        <Setter Property="MinWidth" Value="80"/>
+        <Setter Property="Height" Value="22"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="Slider">
+              <Grid x:Name="Root" SnapsToDevicePixels="True">
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="Auto" MinHeight="{TemplateBinding MinHeight}"/>
+                  <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <!-- Track -->
+                <Track x:Name="PART_Track" Grid.Row="1" VerticalAlignment="Center">
+                  <Track.DecreaseRepeatButton>
+                    <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+                      <RepeatButton.Template>
+                        <ControlTemplate TargetType="RepeatButton">
+                          <Border Height="6" CornerRadius="3" Background="{DynamicResource AccentBrush}" Opacity="0.55"/>
+                        </ControlTemplate>
+                      </RepeatButton.Template>
+                    </RepeatButton>
+                  </Track.DecreaseRepeatButton>
+                  <Track.Thumb>
+                    <Thumb x:Name="Thumb" Width="16" Height="16" VerticalAlignment="Center" Focusable="False">
+                      <Thumb.Template>
+                        <ControlTemplate TargetType="Thumb">
+                          <Grid>
+                            <Ellipse x:Name="ThumbEllipse" Width="16" Height="16"
+                                     Fill="White" Stroke="{DynamicResource AccentBrush}" StrokeThickness="2"/>
+                            <Ellipse Width="6" Height="6" Fill="{DynamicResource AccentBrush}" Opacity="0.9"/>
+                          </Grid>
+                          <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                              <Setter TargetName="ThumbEllipse" Property="StrokeThickness" Value="2.5"/>
+                              <Setter TargetName="ThumbEllipse" Property="Fill" Value="{DynamicResource AccentSoftBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsDragging" Value="True">
+                              <Setter TargetName="ThumbEllipse" Property="Fill" Value="{DynamicResource AccentSoftBrush}"/>
+                              <Setter TargetName="ThumbEllipse" Property="StrokeThickness" Value="2.5"/>
+                            </Trigger>
+                          </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                      </Thumb.Template>
+                    </Thumb>
+                  </Track.Thumb>
+                  <Track.IncreaseRepeatButton>
+                    <RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
+                      <RepeatButton.Template>
+                        <ControlTemplate TargetType="RepeatButton">
+                          <Border Height="6" CornerRadius="3" Background="{DynamicResource BorderBrush}" Opacity="0.5"/>
+                        </ControlTemplate>
+                      </RepeatButton.Template>
+                    </RepeatButton>
+                  </Track.IncreaseRepeatButton>
+                </Track>
+              </Grid>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+          <Trigger Property="IsMouseOver" Value="True">
+            <Setter Property="Cursor" Value="Hand"/>
+          </Trigger>
+        </Style.Triggers>
+      </Style>
+    </Grid.Resources>
     <Grid.RowDefinitions>
       <RowDefinition x:Name="TitleBarRow" Height="34" />
       <RowDefinition Height="*" />
@@ -94,8 +168,13 @@
             </Button>
             <TextBlock Text="size" VerticalAlignment="Center" Margin="6,0,4,0"
                        Foreground="{DynamicResource TextMutedBrush}" FontSize="11" />
+            <!-- Size slider - directly draggable for pen thickness adjustment -->
             <Slider x:Name="SizeSlider" Minimum="1" Maximum="24" Value="3"
-                    VerticalAlignment="Center" ValueChanged="SizeSlider_ValueChanged" ToolTip="Pen width" />
+                    VerticalAlignment="Center" ValueChanged="SizeSlider_ValueChanged"
+                    ToolTip="Pen width"
+                    IsMoveToPointEnabled="True"
+                    Style="{StaticResource InkFlowSizeSlider}"
+                    />
             <TextBlock x:Name="SizeLabel" Text="3" MinWidth="18" VerticalAlignment="Center"
                        Margin="4,0,2,0" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
             <Border Width="1" Background="{DynamicResource BorderBrush}" Margin="5,7" />
