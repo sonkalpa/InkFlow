@@ -1766,6 +1766,35 @@ public partial class MainWindow : Window
         if (MaximizeIcon is null) return;
         bool maximized = WindowState == WindowState.Maximized;
         MaximizeIcon.Data = (Geometry)FindResource(maximized ? "IcoRestore" : "IcoMaximize");
+
+        // Update sidebar visibility based on window state
+        UpdateSidebarState();
+    }
+
+    private void UpdateSidebarState()
+    {
+        bool isMaximized = WindowState == WindowState.Maximized;
+        SidebarWidth.Width = isMaximized ? new GridLength(0) : new GridLength(236);
+        SidebarToggleBtn.Visibility = isMaximized ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void SidebarToggle_Click(object sender, RoutedEventArgs e)
+    {
+        // Toggle sidebar between full and compact width
+        var icon = new InkFlow.App.Controls.Icon();
+        icon.Width = 14;
+        icon.Height = 14;
+        if (SidebarWidth.Width.Value == 236)
+        {
+            SidebarWidth.Width = new GridLength(48); // compact mode
+            icon.Data = (Geometry?)FindResource("IcoChevronRight");
+        }
+        else
+        {
+            SidebarWidth.Width = new GridLength(236); // full mode
+            icon.Data = (Geometry?)FindResource("IcoMenu");
+        }
+        SidebarToggleBtn.Content = icon;
     }
 
     private void ToggleFullScreen()

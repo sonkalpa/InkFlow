@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:r="clr-namespace:InkFlow.Rendering;assembly=InkFlow.Rendering"
         xmlns:ui="clr-namespace:InkFlow.App.Controls"
-        Title="InkFlow" Width="1280" Height="860" MinWidth="1100" MinHeight="680"
+        Title="InkFlow"
         Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}"
         WindowStartupLocation="CenterScreen"
         KeyDown="Window_KeyDown" StateChanged="Window_StateChanged"
@@ -14,7 +14,7 @@
 
   <WindowChrome.WindowChrome>
     <WindowChrome CaptionHeight="32" ResizeBorderThickness="6"
-                  GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+                  GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="True" />
   </WindowChrome.WindowChrome>
 
   <Grid>
@@ -46,6 +46,12 @@
                 AutomationProperties.Name="Close">
           <ui:Icon Data="{StaticResource IcoClose}" Width="12" Height="12" />
         </Button>
+        <!-- Sidebar collapse/expand button (visible when not maximized) -->
+        <Button x:Name="SidebarToggleBtn" Style="{StaticResource CaptionButton}" Click="SidebarToggle_Click"
+                ToolTip="Collapse sidebar" AutomationProperties.Name="Collapse sidebar"
+                Visibility="Collapsed">
+          <ui:Icon Data="{StaticResource IcoMenu}" Width="14" Height="14" />
+        </Button>
       </StackPanel>
     </Grid>
 
@@ -62,7 +68,7 @@
 
         <Border Grid.Row="0" Style="{StaticResource PanelBorder}" Margin="12,6,12,8"
                 HorizontalAlignment="Center" Panel.ZIndex="10">
-          <StackPanel Orientation="Horizontal" Margin="2,0">
+          <WrapPanel Orientation="Horizontal" Margin="2,0">
             <Button Style="{StaticResource ToolButton}" Click="Library_Click"
                     ToolTip="Back to library (Ctrl+L)" AutomationProperties.Name="Library">
               <ui:Icon Data="{StaticResource IcoBook}" />
@@ -79,7 +85,7 @@
             <Border Width="1" Background="{DynamicResource BorderBrush}" Margin="5,7" />
             <Button x:Name="BtnColor" Style="{StaticResource ToolButton}" Click="Color_Click"
                     ToolTip="Ink colour" AutomationProperties.Name="Ink colour">
-              <Border x:Name="ColorSwatch" Width="17" Height="17" CornerRadius="8.5"
+              <Border x:Name="ColorSwatch" MinWidth="17" MinHeight="17" CornerRadius="8.5"
                       Background="#FF1B1F2A" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" />
             </Button>
             <Button x:Name="BtnBrush" Style="{StaticResource ToolButton}" Click="Brush_Click"
@@ -88,7 +94,7 @@
             </Button>
             <TextBlock Text="size" VerticalAlignment="Center" Margin="6,0,4,0"
                        Foreground="{DynamicResource TextMutedBrush}" FontSize="11" />
-            <Slider x:Name="SizeSlider" Width="84" Minimum="1" Maximum="24" Value="3"
+            <Slider x:Name="SizeSlider" Minimum="1" Maximum="24" Value="3"
                     VerticalAlignment="Center" ValueChanged="SizeSlider_ValueChanged" ToolTip="Pen width" />
             <TextBlock x:Name="SizeLabel" Text="3" MinWidth="18" VerticalAlignment="Center"
                        Margin="4,0,2,0" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
@@ -121,13 +127,13 @@
               <ui:Icon Data="{StaticResource IcoPlus}" />
             </Button>
             <Border Width="1" Background="{DynamicResource BorderBrush}" Margin="5,7" />
-            <ComboBox x:Name="TemplateCombo" Width="104" Margin="3,0" VerticalAlignment="Center"
+            <ComboBox x:Name="TemplateCombo" MinWidth="104" Margin="3,0" VerticalAlignment="Center"
                       SelectionChanged="TemplateCombo_SelectionChanged" ToolTip="Page template" />
             <Button x:Name="PageMenuButton" Style="{StaticResource ToolButton}" Click="PageMenu_Click"
                     ToolTip="Page actions" AutomationProperties.Name="Page actions">
               <ui:Icon Data="{StaticResource IcoMore}" />
             </Button>
-          </StackPanel>
+          </WrapPanel>
         </Border>
 
         <r:InkSurface x:Name="Surface" Grid.Row="1" Focusable="True" />
@@ -154,7 +160,7 @@
       <!-- ══════════════════ LIBRARY ══════════════════ -->
       <Grid x:Name="LibraryGrid" Background="{DynamicResource BgBrush}">
         <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="236" />
+          <ColumnDefinition x:Name="SidebarWidth" Width="236" />
           <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
@@ -293,7 +299,7 @@
 
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                   <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
-                          BorderThickness="1" CornerRadius="10" Padding="9,3" Width="228" Margin="0,0,10,0">
+                          BorderThickness="1" CornerRadius="10" Padding="9,3" MinWidth="228" Margin="0,0,10,0">
                     <Grid>
                       <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -404,9 +410,7 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
-                    <Border Width="188" Height="214" Margin="8" CornerRadius="16"
-                            Background="{DynamicResource SurfaceBrush}"
-                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                    <Border Margin="8" CornerRadius="16" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
                             MouseLeftButtonUp="NotebookCard_Click"
                             MouseRightButtonUp="NotebookCard_RightClick"
                             KeyDown="NotebookCard_KeyDown"
@@ -573,18 +577,18 @@
 
                     <Grid Margin="0,16,0,0">
                       <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                       </Grid.ColumnDefinitions>
                       <TextBlock Text="Default tool" Style="{StaticResource FieldLabel}" />
-                      <ComboBox x:Name="DefaultBrushCombo" Grid.Column="1" Width="220"
+                      <ComboBox x:Name="DefaultBrushCombo" Grid.Column="1" MinWidth="200"
                                 HorizontalAlignment="Left" SelectionChanged="DefaultBrushCombo_SelectionChanged"
                                 ToolTip="Brush selected on launch" />
                     </Grid>
 
                     <Grid Margin="0,14,0,0">
                       <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                       </Grid.ColumnDefinitions>
                       <TextBlock Text="Pen colour" Style="{StaticResource FieldLabel}" VerticalAlignment="Top"
@@ -594,21 +598,21 @@
 
                     <Grid Margin="0,12,0,0">
                       <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                       </Grid.ColumnDefinitions>
                       <TextBlock Text="Pen thickness" Style="{StaticResource FieldLabel}" />
                       <StackPanel Grid.Column="1" Orientation="Horizontal">
-                        <Slider x:Name="PenThicknessSlider" Width="190" Minimum="1" Maximum="24"
+                        <Slider x:Name="PenThicknessSlider" MinWidth="190" Minimum="1" Maximum="24"
                                 ValueChanged="PenThicknessSlider_ValueChanged" ToolTip="Default pen width" />
-                        <TextBlock x:Name="PenThicknessLabel" Text="3" Width="46" VerticalAlignment="Center"
+                        <TextBlock x:Name="PenThicknessLabel" Text="3" MinWidth="46" VerticalAlignment="Center"
                                    Margin="10,0,0,0" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" />
                       </StackPanel>
                     </Grid>
 
                     <Grid Margin="0,14,0,0">
                       <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                       </Grid.ColumnDefinitions>
                       <TextBlock Text="Highlighter colour" Style="{StaticResource FieldLabel}" VerticalAlignment="Top"
@@ -620,22 +624,22 @@
 
                     <Grid>
                       <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                       </Grid.ColumnDefinitions>
                       <TextBlock Text="New page template" Style="{StaticResource FieldLabel}" />
-                      <ComboBox x:Name="DefaultTemplateCombo" Grid.Column="1" Width="220"
+                      <ComboBox x:Name="DefaultTemplateCombo" Grid.Column="1" MinWidth="200"
                                 HorizontalAlignment="Left" SelectionChanged="DefaultTemplateCombo_SelectionChanged"
                                 ToolTip="Template used by new pages and notebooks" />
                     </Grid>
 
                     <Grid Margin="0,12,0,0">
                       <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                       </Grid.ColumnDefinitions>
                       <TextBlock Text="New page size" Style="{StaticResource FieldLabel}" />
-                      <ComboBox x:Name="DefaultPageSizeCombo" Grid.Column="1" Width="220"
+                      <ComboBox x:Name="DefaultPageSizeCombo" Grid.Column="1" MinWidth="200"
                                 HorizontalAlignment="Left" SelectionChanged="DefaultPageSizeCombo_SelectionChanged"
                                 ToolTip="Paper size for new pages" />
                     </Grid>
@@ -655,17 +659,17 @@
 
                     <Grid Margin="0,16,0,0">
                       <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                       </Grid.ColumnDefinitions>
                       <TextBlock Text="Default folder" Style="{StaticResource FieldLabel}" />
-                      <TextBox x:Name="DefaultFolderBox" Grid.Column="1" Width="260" HorizontalAlignment="Left"
+                      <TextBox x:Name="DefaultFolderBox" Grid.Column="1" MinWidth="260" HorizontalAlignment="Left"
                                LostKeyboardFocus="DefaultFolderBox_LostKeyboardFocus"
                                KeyDown="DefaultFolderBox_KeyDown"
                                ToolTip="Folder path for new notebooks, e.g. School/Math. Leave empty for the top level." />
                     </Grid>
                     <TextBlock Text="Use / to nest folders, for example School/Math." Style="{StaticResource SectionHint}"
-                               Margin="200,4,0,0" />
+                               Margin="0,4,0,0" />
 
                     <CheckBox x:Name="RestoreLastCheck" Content="Open my last notebook when InkFlow starts"
                               Margin="0,18,0,0" Click="RestoreLastCheck_Click" />
@@ -754,7 +758,7 @@
 
                     <Grid>
                       <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="200" />
+                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                       </Grid.ColumnDefinitions>
                       <Grid.RowDefinitions>
