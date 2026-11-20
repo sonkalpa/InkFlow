@@ -13,7 +13,7 @@
         Stylus.IsTouchFeedbackEnabled="False">
 
   <WindowChrome.WindowChrome>
-    <WindowChrome CaptionHeight="32" ResizeBorderThickness="6"
+    <WindowChrome CaptionHeight="34" ResizeBorderThickness="6"
                   GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="True" />
   </WindowChrome.WindowChrome>
 
@@ -97,9 +97,8 @@
       <RowDefinition Height="*" />
     </Grid.RowDefinitions>
 
-    <!-- Shared title bar (min/max/close always available) -->
-    <Grid x:Name="TitleBar" Grid.Row="0" Background="{DynamicResource BgBrush}"
-          MouseLeftButtonDown="TitleBar_MouseDown">
+    <!-- Shared title bar (native caption: drag, double-click and Snap behaviour) -->
+    <Grid x:Name="TitleBar" Grid.Row="0" Background="{DynamicResource BgBrush}">
       <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
         <ui:Icon Data="{StaticResource IcoBook}" Width="14" Height="14"
                  TextElement.Foreground="{DynamicResource AccentBrush}" Margin="0,0,7,0" />
@@ -112,8 +111,8 @@
                 AutomationProperties.Name="Minimize">
           <ui:Icon Data="{StaticResource IcoMinimize}" Width="12" Height="12" />
         </Button>
-        <Button Style="{StaticResource CaptionButton}" Click="Maximize_Click" ToolTip="Maximize or restore"
-                AutomationProperties.Name="Maximize">
+        <Button x:Name="MaximizeButton" Style="{StaticResource CaptionButton}" Click="Maximize_Click"
+                ToolTip="Maximize" AutomationProperties.Name="Maximize">
           <ui:Icon x:Name="MaximizeIcon" Data="{StaticResource IcoMaximize}" Width="12" Height="12" />
         </Button>
         <Button Style="{StaticResource CaptionCloseButton}" Click="Close_Click" ToolTip="Close"

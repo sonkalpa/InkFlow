@@ -200,6 +200,7 @@ public partial class MainWindow : Window
         PenThicknessSlider.LostKeyboardFocus += (_, _) => { if (IsLoaded) PersistSettings(); };
 
         Loaded += MainWindow_Loaded;
+        UpdateSidebarState();
         UpdateStatus();
     }
 
@@ -1737,35 +1738,35 @@ public partial class MainWindow : Window
     // Window chrome
     // ═════════════════════════════════════════════════════════════════════════
 
-    private void TitleBar_MouseDown(object sender, MouseButtonEventArgs e)
-    {
-        if (e.ChangedButton != MouseButton.Left) return;
-        // Clicks on the caption buttons must not start a window drag.
-        if (e.OriginalSource is DependencyObject source && FindAncestor<Button>(source) is not null) return;
-
-        if (e.ClickCount == 2)
-        {
-            ToggleMaximize();
-            return;
-        }
-        DragMove();
-    }
-
     private void Minimize_Click(object sender, RoutedEventArgs e) =>
-        WindowState = WindowState.Minimized;
+        SystemCommands.MinimizeWindow(this);
 
     private void Maximize_Click(object sender, RoutedEventArgs e) => ToggleMaximize();
 
-    private void Close_Click(object sender, RoutedEventArgs e) => Close();
+    private void Close_Click(object sender, RoutedEventArgs e) =>
+        SystemCommands.CloseWindow(this);
 
-    private void ToggleMaximize() =>
-        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+    private void ToggleMaximize()
+    {
+        if (WindowState == WindowState.Maximized)
+            SystemCommands.RestoreWindow(this);
+        else
+            SystemCommands.MaximizeWindow(this);
+    }
 
     private void Window_StateChanged(object sender, EventArgs e)
     {
         if (MaximizeIcon is null) return;
         bool maximized = WindowState == WindowState.Maximized;
+
+        // Maximize/restore glyph, tooltip and accessible name mirror Windows.
         MaximizeIcon.Data = (Geometry)FindResource(maximized ? "IcoRestore" : "IcoMaximize");
+        if (MaximizeButton is not null)
+        {
+            MaximizeButton.ToolTip = maximized ? "Restore down" : "Maximize";
+            System.Windows.Automation.AutomationProperties.SetName(
+                MaximizeButton, maximized ? "Restore" : "Maximize");
+        }
 
         // Update sidebar visibility based on window state
         UpdateSidebarState();
@@ -1773,9 +1774,12 @@ public partial class MainWindow : Window
 
     private void UpdateSidebarState()
     {
-        bool isMaximized = WindowState == WindowState.Maximized;
-        SidebarWidth.Width = isMaximized ? new GridLength(0) : new GridLength(236);
-        SidebarToggleBtn.Visibility = isMaximized ? Visibility.Collapsed : Visibility.Visible;
+        // Keep the library sidebar visible and at its chosen width in every
+        // window state — maximizing must not hide it. Only the collapse toggle
+        // stays out of the maximized title bar to match Windows caption spacing.
+        SidebarToggleBtn.Visibility = WindowState == WindowState.Maximized
+            ? Visibility.Collapsed
+            : Visibility.Visible;
     }
 
     private void SidebarToggle_Click(object sender, RoutedEventArgs e)
