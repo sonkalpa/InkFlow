@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
@@ -7,6 +7,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using InkFlow.Core;
@@ -42,6 +43,8 @@ public partial class MainWindow : Window
     private int _brushIndex;
     private bool _dirty;
     private bool _loadingPage;
+    private bool _startupComplete;
+    private int _brandFlight;
 
     // ── Persistence ──────────────────────────────────────────────────────────
     private readonly NotebookStore _store;
@@ -60,6 +63,7 @@ public partial class MainWindow : Window
 
     // ── UI-created objects kept alive ────────────────────────────────────────
     private Popup? _colorPopup;
+    private SnapLayoutFlyout? _snapLayout;
     private DiagnosticsWindow? _diagnostics;
     private readonly List<(Button Button, string Hex)> _penSwatches = new();
     private readonly List<(Button Button, string Hex)> _highlighterSwatches = new();
@@ -138,6 +142,8 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
+        _snapLayout = new SnapLayoutFlyout(this, MaximizeButton);
+
         Stylus.SetIsPressAndHoldEnabled(this, false);
         Stylus.SetIsFlicksEnabled(this, false);
         Stylus.SetIsTapFeedbackEnabled(this, false);
@@ -200,7 +206,6 @@ public partial class MainWindow : Window
         PenThicknessSlider.LostKeyboardFocus += (_, _) => { if (IsLoaded) PersistSettings(); };
 
         Loaded += MainWindow_Loaded;
-        UpdateSidebarState();
         UpdateStatus();
     }
 
@@ -221,6 +226,7 @@ public partial class MainWindow : Window
             ShowLibraryView();
         }
 
+        _startupComplete = true;
         SearchBox.Focus();
     }
 
@@ -657,16 +663,41 @@ public partial class MainWindow : Window
     // Navigation between library, settings and workspace
     // ═════════════════════════════════════════════════════════════════════════
 
+    /// <summary>How long the brand mark takes to travel between its two homes.</summary>
+    private static readonly TimeSpan BrandFlightDuration = TimeSpan.FromMilliseconds(1600);
+
+    /// <summary>
+    /// True when the mark may fly: the window is on screen, the first navigation
+    /// is done, and Windows has not been asked to reduce motion.
+    /// </summary>
+    private bool CanFlyBrand =>
+        _startupComplete && IsVisible && SystemParameters.ClientAreaAnimation;
+
     private void ShowLibraryView()
     {
         FlushSave();
         _settingsVisible = false;
-        WorkspaceGrid.Visibility = Visibility.Collapsed;
-        LibraryGrid.Visibility = Visibility.Visible;
-        LibraryContent.Visibility = Visibility.Visible;
-        SettingsView.Visibility = Visibility.Collapsed;
-        Title = "InkFlow";
-        TitleText.Text = "InkFlow";
+
+        bool fromWorkspace = WorkspaceGrid.Visibility == Visibility.Visible;
+
+        void Swap()
+        {
+            WorkspaceGrid.Visibility = Visibility.Collapsed;
+            LibraryGrid.Visibility = Visibility.Visible;
+            LibraryContent.Visibility = Visibility.Visible;
+            SettingsView.Visibility = Visibility.Collapsed;
+            Title = "InkFlow";
+            TitleText.Visibility = Visibility.Visible;
+        }
+
+        if (fromWorkspace)
+            FlyBrand(TitleLogo, BrandLogo, noteOpen: false, Swap);
+        else
+        {
+            Swap();
+            SettleBrand(noteOpen: false);
+        }
+
         UpdateNavActive();
         RefreshLibrary();
     }
@@ -679,8 +710,9 @@ public partial class MainWindow : Window
         LibraryGrid.Visibility = Visibility.Visible;
         LibraryContent.Visibility = Visibility.Collapsed;
         SettingsView.Visibility = Visibility.Visible;
+        SettleBrand(noteOpen: false);
         Title = "InkFlow — Settings";
-        TitleText.Text = "InkFlow — Settings";
+        TitleText.Visibility = Visibility.Visible;
         LoadSettingsIntoUi();
         UpdateNavActive();
     }
@@ -688,10 +720,125 @@ public partial class MainWindow : Window
     private void ShowWorkspace()
     {
         _settingsVisible = false;
-        LibraryGrid.Visibility = Visibility.Collapsed;
-        WorkspaceGrid.Visibility = Visibility.Visible;
+
+        bool fromLibrary = LibraryGrid.Visibility == Visibility.Visible
+                           && LibraryContent.Visibility == Visibility.Visible;
+
+        void Swap()
+        {
+            LibraryGrid.Visibility = Visibility.Collapsed;
+            WorkspaceGrid.Visibility = Visibility.Visible;
+        }
+
+        if (fromLibrary)
+            FlyBrand(BrandLogo, TitleLogo, noteOpen: true, Swap);
+        else
+        {
+            Swap();
+            SettleBrand(noteOpen: true);
+        }
+
+        TitleText.Visibility = Visibility.Visible;
         UpdateTitle();
         Surface.Focus();
+    }
+
+    /// <summary>
+    /// Carries the one brand mark from <paramref name="from"/> to
+    /// <paramref name="to"/>, switching the view in between so the two
+    /// placements are never on screen together. Both endpoints are hidden for
+    /// the duration; a single vector copy travels between their exact bounds.
+    /// </summary>
+    private void FlyBrand(FrameworkElement from, FrameworkElement to, bool noteOpen, Action swapViews)
+    {
+        if (!CanFlyBrand)
+        {
+            swapViews();
+            SettleBrand(noteOpen);
+            return;
+        }
+
+        Rect fromBounds = BoundsInRoot(from);
+
+        // Hide both ends before the switch so only the flying copy is visible.
+        from.Visibility = Visibility.Hidden;
+        to.Visibility = Visibility.Hidden;
+        swapViews();
+
+        // Hidden elements still take part in layout; this gives the newly shown
+        // endpoint its real size and position before it is measured.
+        UpdateLayout();
+        Rect toBounds = BoundsInRoot(to);
+
+        if (fromBounds.IsEmpty || toBounds.IsEmpty ||
+            fromBounds.Width <= 0 || toBounds.Width <= 0)
+        {
+            SettleBrand(noteOpen);
+            return;
+        }
+
+        int flight = ++_brandFlight;
+
+        BrandFlightLogo.Width = fromBounds.Width;
+        BrandFlightLogo.Height = fromBounds.Height;
+        Canvas.SetLeft(BrandFlightLogo, fromBounds.X);
+        Canvas.SetTop(BrandFlightLogo, fromBounds.Y);
+        BrandFlightLogo.Visibility = Visibility.Visible;
+        BrandFlightLayer.Visibility = Visibility.Visible;
+
+        var scale = new ScaleTransform(1, 1);
+        var move = new TranslateTransform();
+        BrandFlightLogo.RenderTransform = new TransformGroup { Children = { scale, move } };
+
+        double ratio = toBounds.Width / fromBounds.Width;
+        Point fromCentre = new(fromBounds.X + fromBounds.Width / 2,
+                               fromBounds.Y + fromBounds.Height / 2);
+        Point toCentre = new(toBounds.X + toBounds.Width / 2,
+                             toBounds.Y + toBounds.Height / 2);
+
+        var ease = new CubicEase { EasingMode = EasingMode.EaseInOut };
+        var scaleX = new DoubleAnimation(1, ratio, BrandFlightDuration) { EasingFunction = ease };
+        var scaleY = new DoubleAnimation(1, ratio, BrandFlightDuration) { EasingFunction = ease };
+        var moveX = new DoubleAnimation(0, toCentre.X - fromCentre.X, BrandFlightDuration) { EasingFunction = ease };
+        var moveY = new DoubleAnimation(0, toCentre.Y - fromCentre.Y, BrandFlightDuration) { EasingFunction = ease };
+        moveY.Completed += (_, _) =>
+        {
+            if (flight != _brandFlight) return;
+            SettleBrand(noteOpen);
+        };
+
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleX);
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleY);
+        move.BeginAnimation(TranslateTransform.XProperty, moveX);
+        move.BeginAnimation(TranslateTransform.YProperty, moveY);
+    }
+
+    /// <summary>
+    /// Puts the mark in its resting place for the current view and cancels any
+    /// flight still in the air. The library shows only the large sidebar mark;
+    /// the small title-bar mark exists only while a note is open.
+    /// </summary>
+    private void SettleBrand(bool noteOpen)
+    {
+        _brandFlight++;
+        BrandFlightLogo.Visibility = Visibility.Collapsed;
+        BrandFlightLayer.Visibility = Visibility.Collapsed;
+        BrandFlightLogo.RenderTransform = null;
+        BrandLogo.Visibility = noteOpen ? Visibility.Hidden : Visibility.Visible;
+        TitleLogo.Visibility = noteOpen ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private Rect BoundsInRoot(FrameworkElement element)
+    {
+        try
+        {
+            Point origin = element.TransformToAncestor(RootGrid).Transform(new Point(0, 0));
+            return new Rect(origin, element.RenderSize);
+        }
+        catch (InvalidOperationException)
+        {
+            return Rect.Empty;
+        }
     }
 
     private void UpdateNavActive()
@@ -727,6 +874,7 @@ public partial class MainWindow : Window
         LibraryGrid.Visibility = Visibility.Visible;
         LibraryContent.Visibility = Visibility.Visible;
         SettingsView.Visibility = Visibility.Collapsed;
+        SettleBrand(noteOpen: false);
         Title = "InkFlow";
         TitleText.Text = "InkFlow";
         UpdateNavActive();
@@ -734,6 +882,9 @@ public partial class MainWindow : Window
     }
 
     private void Library_Click(object sender, RoutedEventArgs e) => ShowLibraryView();
+
+    // The brand mark doubles as a Home button in the title bar, sidebar and About.
+    private void Logo_Click(object sender, RoutedEventArgs e) => ShowLibraryView();
 
     private void CreateNotebook_Click(object sender, RoutedEventArgs e)
     {
@@ -1288,6 +1439,7 @@ public partial class MainWindow : Window
             Surface.LoadStrokes(StrokeCodec.Encode(page.Strokes));
             Surface.SetTemplate(page.Template);
             Surface.SetPageBackground(page.Background);
+            ApplyPageGeometry(page);
             Surface.SetBrush(_brush);
             Surface.Undo.Clear();
             _dirty = false;
@@ -1303,6 +1455,28 @@ public partial class MainWindow : Window
         {
             _loadingPage = false;
         }
+    }
+
+    /// <summary>
+    /// Gives the sheet its real page bounds. Pages store their own size, but
+    /// pages saved while the workspace was full-bleed can hold ink outside that
+    /// size. The paper grows to contain that ink (the strokes themselves are
+    /// never moved or scaled), so opening an old note cannot crop handwriting.
+    /// The size is derived from the strokes and recomputed on every load, so
+    /// this is not written to the page's metadata.
+    /// </summary>
+    private void ApplyPageGeometry(DocPage page)
+    {
+        PageSize size = PageGeometry.SizeThatFitsInk(page);
+        if (size != page.Size)
+            page.Size = size;
+
+        // Both the sheet and the surface work in page coordinates. The Viewbox
+        // only scales the rendered result, so input and ink stay aligned.
+        PageSheet.Width = size.Width;
+        PageSheet.Height = size.Height;
+        Surface.Width = size.Width;
+        Surface.Height = size.Height;
     }
 
     private void UpdateTitle()
@@ -1741,7 +1915,15 @@ public partial class MainWindow : Window
     private void Minimize_Click(object sender, RoutedEventArgs e) =>
         SystemCommands.MinimizeWindow(this);
 
-    private void Maximize_Click(object sender, RoutedEventArgs e) => ToggleMaximize();
+    private void Maximize_Click(object sender, RoutedEventArgs e)
+    {
+        _snapLayout?.Hide();
+        ToggleMaximize();
+    }
+
+    private void MaximizeButton_MouseEnter(object sender, MouseEventArgs e) => _snapLayout?.Show();
+
+    private void MaximizeButton_MouseLeave(object sender, MouseEventArgs e) => _snapLayout?.ScheduleHide();
 
     private void Close_Click(object sender, RoutedEventArgs e) =>
         SystemCommands.CloseWindow(this);
@@ -1768,37 +1950,6 @@ public partial class MainWindow : Window
                 MaximizeButton, maximized ? "Restore" : "Maximize");
         }
 
-        // Update sidebar visibility based on window state
-        UpdateSidebarState();
-    }
-
-    private void UpdateSidebarState()
-    {
-        // Keep the library sidebar visible and at its chosen width in every
-        // window state — maximizing must not hide it. Only the collapse toggle
-        // stays out of the maximized title bar to match Windows caption spacing.
-        SidebarToggleBtn.Visibility = WindowState == WindowState.Maximized
-            ? Visibility.Collapsed
-            : Visibility.Visible;
-    }
-
-    private void SidebarToggle_Click(object sender, RoutedEventArgs e)
-    {
-        // Toggle sidebar between full and compact width
-        var icon = new InkFlow.App.Controls.Icon();
-        icon.Width = 14;
-        icon.Height = 14;
-        if (SidebarWidth.Width.Value == 236)
-        {
-            SidebarWidth.Width = new GridLength(48); // compact mode
-            icon.Data = (Geometry?)FindResource("IcoChevronRight");
-        }
-        else
-        {
-            SidebarWidth.Width = new GridLength(236); // full mode
-            icon.Data = (Geometry?)FindResource("IcoMenu");
-        }
-        SidebarToggleBtn.Content = icon;
     }
 
     private void ToggleFullScreen()

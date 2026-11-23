@@ -173,20 +173,37 @@ public sealed class InkSurface : FrameworkElement
 
     public void OnDown(InkPacket p)
     {
+        p = ClampToPage(p);
         if (_tool == ToolMode.Draw) BeginStroke(p);
         else BeginErase(p);
     }
 
     public void OnMove(InkPacket p)
     {
+        p = ClampToPage(p);
         if (_strokeOpen) ExtendStroke(p);
         else if (_eraseSessionOpen) ExtendErase(p);
     }
 
     public void OnUp(InkPacket p)
     {
+        p = ClampToPage(p);
         if (_strokeOpen) FinishStroke(p);
         else if (_eraseSessionOpen) FinishErase(p);
+    }
+
+    /// <summary>
+    /// A page is a finite sheet: a captured pointer keeps delivering packets
+    /// past its edge, and ink must not land where the sheet can never show it.
+    /// Before the first layout (zero size, e.g. unit tests) packets pass through.
+    /// </summary>
+    private InkPacket ClampToPage(InkPacket p)
+    {
+        if (ActualWidth <= 0 || ActualHeight <= 0) return p;
+
+        double x = Math.Clamp(p.X, 0, ActualWidth);
+        double y = Math.Clamp(p.Y, 0, ActualHeight);
+        return x == p.X && y == p.Y ? p : p with { X = x, Y = y };
     }
 
     // ---------------- stroke attach/detach (single write path) ----------------

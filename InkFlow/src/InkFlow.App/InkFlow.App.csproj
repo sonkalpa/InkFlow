@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net9.0-windows</TargetFramework>
@@ -7,11 +7,17 @@
     <Nullable>enable</Nullable>
     <UseWPF>true</UseWPF>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\inkflow.ico</ApplicationIcon>
     <AssemblyName>InkFlow</AssemblyName>
     <RootNamespace>InkFlow.App</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Version>0.2.0</Version>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\inkflow-logo.png" />
+    <Resource Include="Assets\inkflow.ico" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\InkFlow.Core\InkFlow.Core.csproj" />

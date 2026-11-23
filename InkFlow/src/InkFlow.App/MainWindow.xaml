@@ -1,4 +1,4 @@
-<Window x:Class="InkFlow.App.MainWindow"
+﻿<Window x:Class="InkFlow.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:r="clr-namespace:InkFlow.Rendering;assembly=InkFlow.Rendering"
@@ -12,12 +12,18 @@
         Stylus.IsTapFeedbackEnabled="False"
         Stylus.IsTouchFeedbackEnabled="False">
 
+  <Window.Icon>
+    <!-- The 256 px master keeps the title-bar and taskbar icon as sharp as the
+         launcher icon; decoding the ICO here would use its 16 px frame. -->
+    <BitmapImage UriSource="pack://application:,,,/Assets/inkflow-logo.png" />
+  </Window.Icon>
+
   <WindowChrome.WindowChrome>
     <WindowChrome CaptionHeight="34" ResizeBorderThickness="6"
                   GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="True" />
   </WindowChrome.WindowChrome>
 
-  <Grid>
+  <Grid x:Name="RootGrid">
     <Grid.Resources>
       <Style x:Key="InkFlowSizeSlider" TargetType="Slider">
         <Setter Property="Focusable" Value="False"/>
@@ -100,8 +106,12 @@
     <!-- Shared title bar (native caption: drag, double-click and Snap behaviour) -->
     <Grid x:Name="TitleBar" Grid.Row="0" Background="{DynamicResource BgBrush}">
       <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
-        <ui:Icon Data="{StaticResource IcoBook}" Width="14" Height="14"
-                 TextElement.Foreground="{DynamicResource AccentBrush}" Margin="0,0,7,0" />
+        <!-- The small mark belongs to the note workspace only; the library shows
+             its single, large brand mark in the sidebar. -->
+        <ui:Logo x:Name="TitleLogo" Width="22" Height="22" Margin="0,0,8,0" Click="Logo_Click"
+                 Visibility="Collapsed"
+                 WindowChrome.IsHitTestVisibleInChrome="True"
+                 ToolTip="Go to library (Ctrl+L)" AutomationProperties.Name="Go to library" />
         <TextBlock x:Name="TitleText" Text="InkFlow" FontSize="12" FontWeight="SemiBold"
                    VerticalAlignment="Center" />
       </StackPanel>
@@ -112,18 +122,13 @@
           <ui:Icon Data="{StaticResource IcoMinimize}" Width="12" Height="12" />
         </Button>
         <Button x:Name="MaximizeButton" Style="{StaticResource CaptionButton}" Click="Maximize_Click"
-                ToolTip="Maximize" AutomationProperties.Name="Maximize">
+                ToolTip="Maximize" AutomationProperties.Name="Maximize"
+                MouseEnter="MaximizeButton_MouseEnter" MouseLeave="MaximizeButton_MouseLeave">
           <ui:Icon x:Name="MaximizeIcon" Data="{StaticResource IcoMaximize}" Width="12" Height="12" />
         </Button>
         <Button Style="{StaticResource CaptionCloseButton}" Click="Close_Click" ToolTip="Close"
                 AutomationProperties.Name="Close">
           <ui:Icon Data="{StaticResource IcoClose}" Width="12" Height="12" />
-        </Button>
-        <!-- Sidebar collapse/expand button (visible when not maximized) -->
-        <Button x:Name="SidebarToggleBtn" Style="{StaticResource CaptionButton}" Click="SidebarToggle_Click"
-                ToolTip="Collapse sidebar" AutomationProperties.Name="Collapse sidebar"
-                Visibility="Collapsed">
-          <ui:Icon Data="{StaticResource IcoMenu}" Width="14" Height="14" />
         </Button>
       </StackPanel>
     </Grid>
@@ -214,7 +219,33 @@
           </WrapPanel>
         </Border>
 
-        <r:InkSurface x:Name="Surface" Grid.Row="1" Focusable="True" />
+        <!-- The page keeps its saved logical size; the Viewbox scales the whole
+             sheet uniformly into whatever space the toolbar and status bar leave.
+             Scaling the finished page (instead of stretching the surface) keeps
+             every stroke's page coordinates untouched across resize, snap and
+             maximise, and it can never crop ink or distort the page's ratio. -->
+        <Grid Grid.Row="1" Background="{DynamicResource SurfaceAltBrush}">
+          <Viewbox x:Name="PageZoom" Stretch="Uniform" StretchDirection="Both"
+                   HorizontalAlignment="Center" VerticalAlignment="Top"
+                   Margin="24,14,24,14">
+            <Grid x:Name="PageSheet" Width="816" Height="1056">
+              <!-- Shadow layer: an empty sheet that only casts the shadow, so the
+                   ink surface itself is never routed through a bitmap effect. -->
+              <Border Background="#FFFFFFFF" CornerRadius="2">
+                <Border.Effect>
+                  <DropShadowEffect Color="#FF000000" BlurRadius="18" ShadowDepth="2"
+                                    Direction="270" Opacity="0.16"
+                                    RenderingBias="Performance" />
+                </Border.Effect>
+              </Border>
+              <Border Background="#FFFFFFFF" ClipToBounds="True">
+                <r:InkSurface x:Name="Surface" Focusable="True" />
+              </Border>
+              <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                      CornerRadius="2" IsHitTestVisible="False" />
+            </Grid>
+          </Viewbox>
+        </Grid>
 
         <Border Grid.Row="2" Background="{DynamicResource SurfaceBrush}" Padding="14,5"
                 BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
@@ -238,7 +269,8 @@
       <!-- ══════════════════ LIBRARY ══════════════════ -->
       <Grid x:Name="LibraryGrid" Background="{DynamicResource BgBrush}">
         <Grid.ColumnDefinitions>
-          <ColumnDefinition x:Name="SidebarWidth" Width="236" />
+          <!-- The library sidebar is always visible at its full width. -->
+          <ColumnDefinition Width="236" />
           <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
@@ -253,11 +285,15 @@
             </Grid.RowDefinitions>
 
             <StackPanel Grid.Row="0" Margin="20,20,18,18">
-              <TextBlock Text="InkFlow" FontSize="21" FontWeight="Bold"
-                         Foreground="{DynamicResource AccentBrush}" />
+              <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <ui:Logo x:Name="BrandLogo" Width="38" Height="38" Margin="0,0,10,0" Click="Logo_Click"
+                         ToolTip="Go to library (Ctrl+L)" AutomationProperties.Name="Go to library" />
+                <ui:Wordmark FontSize="21" Tracking="0.7"
+                             Foreground="{DynamicResource TextBrush}" />
+              </StackPanel>
               <TextBlock Text="Handwritten notes, on paper that never runs out"
                          FontSize="10.5" TextWrapping="Wrap" LineHeight="14"
-                         Foreground="{DynamicResource TextMutedBrush}" Margin="0,3,0,0" />
+                         Foreground="{DynamicResource TextMutedBrush}" Margin="0,8,0,0" />
             </StackPanel>
 
             <StackPanel Grid.Row="1" Margin="10,2,10,6">
@@ -816,13 +852,10 @@
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
-                      <Border Width="46" Height="46" CornerRadius="12" Background="{DynamicResource AccentBrush}">
-                        <ui:Icon Data="{StaticResource IcoPencil}" Width="24" Height="24"
-                                 TextElement.Foreground="White" HorizontalAlignment="Center"
-                                 VerticalAlignment="Center" />
-                      </Border>
+                      <ui:Logo Width="46" Height="46" Click="Logo_Click"
+                               ToolTip="Go to library (Ctrl+L)" AutomationProperties.Name="Go to library" />
                       <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="InkFlow" FontSize="17" FontWeight="Bold" />
+                        <ui:Wordmark FontSize="17" Tracking="0.6" />
                         <TextBlock x:Name="VersionText" Text="Version 0.2.0" FontSize="11"
                                    Foreground="{DynamicResource TextMutedBrush}" />
                       </StackPanel>
@@ -864,5 +897,14 @@
         </Grid>
       </Grid>
     </Grid>
+
+    <!-- Shared-element layer. During navigation a single copy of the brand mark
+         flies between the library header and the note title bar, so the two
+         placements read as one continuous element instead of two icons. -->
+    <Canvas x:Name="BrandFlightLayer" Grid.RowSpan="2" Panel.ZIndex="200"
+            IsHitTestVisible="False" Visibility="Collapsed">
+      <ui:Logo x:Name="BrandFlightLogo" Visibility="Collapsed"
+               RenderTransformOrigin="0.5,0.5" />
+    </Canvas>
   </Grid>
 </Window>

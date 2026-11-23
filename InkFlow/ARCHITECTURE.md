@@ -198,3 +198,8 @@ class Notebook    { NotebookId Id; string Title; List<Page> Pages; }   // Phase 
   `DeleteNotebook` (hard) remains for tests; UI uses `TrashNotebook` / `PurgeNotebook`.
 - **Dialogs** — `Dialogs.cs` builds themed modal windows programmatically (confirm has optional
   `okText`); replaces `MessageBox.Show`. App-wide unhandled-exception log: `crash.log`.
+- **Page viewport** — the workspace grid is `Auto / * / Auto` (toolbar / page / status bar).
+  The sheet keeps its stored logical size and a `Viewbox` scales it `Uniform` into the
+  remaining area, top-aligned, so resize and snap can never crop the page or move ink.
+  `PageGeometry` grows the paper (never the strokes) when an old full-bleed page holds ink
+  outside its stored size; captured pointer input is clamped to the sheet edge.
