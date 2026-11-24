@@ -11,7 +11,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Professional repo scaffolding: MIT license, contributing guide, code of conduct,
   security policy, issue/PR templates, CI workflow, changelog
 
+### Changed
+- `run.bat` now always builds and launches the **Release** build. The copy in
+  `InkFlow/` forwards to the root launcher, so both entry points open the same
+  current version.
+
 ### Fixed
+- Launchers no longer start the stale Debug binary that made the previous version
+  appear when running from either folder
 - Ink disappearing on pen-up (RTB bake → retained per-stroke `DrawingVisual`)
 - Drafts not saving while writing (dirty flag + 300 ms debounced save + force-save on close)
 - Overlapping/retraced strokes losing ink (even-odd → nonzero fill rule)

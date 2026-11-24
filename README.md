@@ -34,7 +34,8 @@ dotnet build InkFlow.sln -c Release
 dotnet run --project src/InkFlow.App -c Release
 ```
 
-Or double-click [`run.bat`](run.bat) at the repo root.
+Or double-click [`run.bat`](run.bat) at the repo root. It always builds and launches
+the current **Release** build; it never opens an old Debug binary.
 
 ## License
 

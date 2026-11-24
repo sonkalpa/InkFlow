@@ -12,8 +12,8 @@ compatibility, and accessibility.
 
    ```powershell
    cd InkFlow
-   dotnet build InkFlow.sln -c Debug
-   dotnet run --project src/InkFlow.App -c Debug
+   dotnet build InkFlow.sln -c Release
+   dotnet run --project src/InkFlow.App -c Release
    ```
 
 4. Run the tests:
