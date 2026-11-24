@@ -112,8 +112,8 @@
                  Visibility="Collapsed"
                  WindowChrome.IsHitTestVisibleInChrome="True"
                  ToolTip="Go to library (Ctrl+L)" AutomationProperties.Name="Go to library" />
-        <TextBlock x:Name="TitleText" Text="InkFlow" FontSize="12" FontWeight="SemiBold"
-                   VerticalAlignment="Center" />
+        <TextBlock x:Name="TitleText" Text="" FontSize="12" FontWeight="SemiBold"
+                   VerticalAlignment="Center" Visibility="Collapsed" />
       </StackPanel>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
                   Margin="0,0,10,0" WindowChrome.IsHitTestVisibleInChrome="True">
@@ -275,8 +275,9 @@
         </Grid.ColumnDefinitions>
 
         <!-- Sidebar -->
-        <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}"
-                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
+        <Border x:Name="LibrarySidebar" Grid.Column="0" Background="{DynamicResource SidebarBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0"
+                Margin="0,-34,0,0">
           <Grid>
             <Grid.RowDefinitions>
               <RowDefinition Height="Auto" />
@@ -287,7 +288,8 @@
             <StackPanel Grid.Row="0" Margin="20,20,18,18">
               <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <ui:Logo x:Name="BrandLogo" Width="38" Height="38" Margin="0,0,10,0" Click="Logo_Click"
-                         ToolTip="Go to library (Ctrl+L)" AutomationProperties.Name="Go to library" />
+                         ToolTip="Go to library (Ctrl+L)" AutomationProperties.Name="Go to library"
+                         WindowChrome.IsHitTestVisibleInChrome="True" />
                 <ui:Wordmark FontSize="21" Tracking="0.7"
                              Foreground="{DynamicResource TextBrush}" />
               </StackPanel>

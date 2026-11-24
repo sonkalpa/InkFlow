@@ -687,7 +687,8 @@ public partial class MainWindow : Window
             LibraryContent.Visibility = Visibility.Visible;
             SettingsView.Visibility = Visibility.Collapsed;
             Title = "InkFlow";
-            TitleText.Visibility = Visibility.Visible;
+            TitleText.Text = string.Empty;
+            TitleText.Visibility = Visibility.Collapsed;
         }
 
         if (fromWorkspace)
@@ -712,7 +713,8 @@ public partial class MainWindow : Window
         SettingsView.Visibility = Visibility.Visible;
         SettleBrand(noteOpen: false);
         Title = "InkFlow — Settings";
-        TitleText.Visibility = Visibility.Visible;
+        TitleText.Text = string.Empty;
+        TitleText.Visibility = Visibility.Collapsed;
         LoadSettingsIntoUi();
         UpdateNavActive();
     }
@@ -876,7 +878,8 @@ public partial class MainWindow : Window
         SettingsView.Visibility = Visibility.Collapsed;
         SettleBrand(noteOpen: false);
         Title = "InkFlow";
-        TitleText.Text = "InkFlow";
+        TitleText.Text = string.Empty;
+        TitleText.Visibility = Visibility.Collapsed;
         UpdateNavActive();
         RefreshLibrary();
     }
@@ -1959,11 +1962,13 @@ public partial class MainWindow : Window
         {
             _preFullScreenState = WindowState;
             TitleBarRow.Height = new GridLength(0);
+            LibrarySidebar.Margin = new Thickness(0);
             WindowState = WindowState.Maximized;
         }
         else
         {
             TitleBarRow.Height = new GridLength(34);
+            LibrarySidebar.Margin = new Thickness(0, -34, 0, 0);
             WindowState = _preFullScreenState == WindowState.Maximized
                 ? WindowState.Maximized
                 : WindowState.Normal;
