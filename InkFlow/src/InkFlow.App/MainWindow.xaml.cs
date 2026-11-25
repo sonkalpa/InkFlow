@@ -1443,6 +1443,7 @@ public partial class MainWindow : Window
             Surface.SetTemplate(page.Template);
             Surface.SetPageBackground(page.Background);
             ApplyPageGeometry(page);
+            PageScroll.ScrollToTop();
             Surface.SetBrush(_brush);
             Surface.Undo.Clear();
             _dirty = false;

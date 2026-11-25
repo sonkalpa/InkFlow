@@ -220,13 +220,22 @@
         </Border>
 
         <!-- The page keeps its saved logical size; the Viewbox scales the whole
-             sheet uniformly into whatever space the toolbar and status bar leave.
-             Scaling the finished page (instead of stretching the surface) keeps
-             every stroke's page coordinates untouched across resize, snap and
-             maximise, and it can never crop ink or distort the page's ratio. -->
-        <Grid Grid.Row="1" Background="{DynamicResource SurfaceAltBrush}">
+             sheet uniformly to the available width. On a wide window the sheet
+             therefore uses the width instead of shrinking to the height, and the
+             ScrollViewer keeps the rest of the page reachable when the scaled
+             sheet is taller than the workspace. Scaling the finished page (rather
+             than stretching the surface) keeps every stroke's page coordinates
+             untouched across resize, snap and maximise, and it can never crop ink
+             or distort the page's ratio. -->
+        <ScrollViewer x:Name="PageScroll" Grid.Row="1"
+                      Background="{DynamicResource SurfaceAltBrush}"
+                      HorizontalScrollBarVisibility="Disabled"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalContentAlignment="Center"
+                      VerticalContentAlignment="Center"
+                      Focusable="False">
           <Viewbox x:Name="PageZoom" Stretch="Uniform" StretchDirection="Both"
-                   HorizontalAlignment="Center" VerticalAlignment="Top"
+                   HorizontalAlignment="Center" VerticalAlignment="Center"
                    Margin="24,14,24,14">
             <Grid x:Name="PageSheet" Width="816" Height="1056">
               <!-- Shadow layer: an empty sheet that only casts the shadow, so the
@@ -245,7 +254,7 @@
                       CornerRadius="2" IsHitTestVisible="False" />
             </Grid>
           </Viewbox>
-        </Grid>
+        </ScrollViewer>
 
         <Border Grid.Row="2" Background="{DynamicResource SurfaceBrush}" Padding="14,5"
                 BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
