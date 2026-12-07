@@ -68,3 +68,7 @@ Styles live in `App.xaml`: `ToolButton`, `ActiveToolButton`, `IconButton`, `Prim
 - Light and dark palettes applied: done.
 - Pill buttons, radii, heading weight, hardcoded colour cleanup: done.
 - Visual verification on a running build: **Unknown — project owner to confirm by 2026-12-14.**
+
+## Page zoom
+
+Zoom controls live in the workspace toolbar after the page menu: zoom out, zoom level, zoom in, Fit (best fit), Width (fit width), and 100%. Shortcuts (workspace only, ignored while typing in a text box or combo box): Ctrl+0 best fit, Ctrl+1 actual size, Ctrl+Plus zoom in, Ctrl+Minus zoom out. Zoom is clamped to 25–400%. Stroke coordinates are never changed by zoom.

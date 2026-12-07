@@ -1526,8 +1526,14 @@ public partial class MainWindow : Window
     private void ZoomBestFit_Click(object sender, RoutedEventArgs e) => SetZoom(ZoomMode.BestFit);
     private void ZoomFitWidth_Click(object sender, RoutedEventArgs e) => SetZoom(ZoomMode.FitWidth);
     private void ZoomActual_Click(object sender, RoutedEventArgs e) => SetZoom(ZoomMode.Actual);
-    private void ZoomIn_Click(object sender, RoutedEventArgs e) => SetZoom(ZoomMode.Custom, Math.Min(MaxZoom, CurrentZoom() * 1.25));
-    private void ZoomOut_Click(object sender, RoutedEventArgs e) => SetZoom(ZoomMode.Custom, Math.Max(MinZoom, CurrentZoom() / 1.25));
+    private void ZoomIn_Click(object sender, RoutedEventArgs e) => StepZoom(1.25);
+    private void ZoomOut_Click(object sender, RoutedEventArgs e) => StepZoom(1 / 1.25);
+
+    private void StepZoom(double factor)
+    {
+        double applied = PageScale is null ? 1.0 : PageScale.ScaleX;
+        SetZoom(ZoomMode.Custom, Math.Clamp(applied * factor, MinZoom, MaxZoom));
+    }
 
     private void PageScroll_SizeChanged(object sender, SizeChangedEventArgs e) => ApplyZoom();
 
@@ -1887,7 +1893,7 @@ public partial class MainWindow : Window
     private void Window_KeyDown(object sender, KeyEventArgs e)
     {
         bool ctrl = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
-        bool typing = Keyboard.FocusedElement is TextBox;
+        bool typing = Keyboard.FocusedElement is TextBox or PasswordBox or ComboBox;
 
         if (ctrl && e.Key == Key.F)
         {
@@ -1909,8 +1915,8 @@ public partial class MainWindow : Window
         {
             if (e.Key == Key.D0 || e.Key == Key.NumPad0) { SetZoom(ZoomMode.BestFit); e.Handled = true; return; }
             if (e.Key == Key.D1 || e.Key == Key.NumPad1) { SetZoom(ZoomMode.Actual); e.Handled = true; return; }
-            if (e.Key == Key.OemPlus || e.Key == Key.Add) { ZoomIn_Click(this, e); e.Handled = true; return; }
-            if (e.Key == Key.OemMinus || e.Key == Key.Subtract) { ZoomOut_Click(this, e); e.Handled = true; return; }
+            if (e.Key == Key.OemPlus || e.Key == Key.Add) { StepZoom(1.25); e.Handled = true; return; }
+            if (e.Key == Key.OemMinus || e.Key == Key.Subtract) { StepZoom(1 / 1.25); e.Handled = true; return; }
         }
 
         if (ctrl && e.Key == Key.D)
