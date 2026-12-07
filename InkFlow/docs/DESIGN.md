@@ -72,3 +72,5 @@ Styles live in `App.xaml`: `ToolButton`, `ActiveToolButton`, `IconButton`, `Prim
 ## Page zoom
 
 Zoom controls live in the workspace toolbar after the page menu: zoom out, zoom level, zoom in, Fit (best fit), Width (fit width), and 100%. Shortcuts (workspace only, ignored while typing in a text box or combo box): Ctrl+0 best fit, Ctrl+1 actual size, Ctrl+Plus zoom in, Ctrl+Minus zoom out. Zoom is clamped to 25–400%. Stroke coordinates are never changed by zoom.
+
+The page workspace scrolls both ways. The horizontal scrollbar appears only when the scaled page is wider than the viewport. Zoom changes keep the viewport centre in place where possible.

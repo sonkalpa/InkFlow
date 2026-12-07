@@ -253,7 +253,7 @@
              or distort the page's ratio. -->
         <ScrollViewer x:Name="PageScroll" Grid.Row="1"
                       Background="{DynamicResource SurfaceAltBrush}"
-                      HorizontalScrollBarVisibility="Disabled"
+                      HorizontalScrollBarVisibility="Auto"
                       VerticalScrollBarVisibility="Auto"
                       HorizontalContentAlignment="Center"
                       VerticalContentAlignment="Center"

@@ -1506,21 +1506,35 @@ public partial class MainWindow : Window
         };
     }
 
-    private void ApplyZoom()
+    private void ApplyZoom(bool keepCentre = false)
     {
         if (PageSheet is null || PageScale is null) return;
         double z = Math.Clamp(CurrentZoom(), MinZoom, MaxZoom);
+        double oldZ = PageScale.ScaleX;
+        if (Math.Abs(oldZ - z) < 0.0001) return;
+
+        double cx = PageScroll.HorizontalOffset + PageScroll.ViewportWidth / 2;
+        double cy = PageScroll.VerticalOffset + PageScroll.ViewportHeight / 2;
+
         PageScale.ScaleX = z;
         PageScale.ScaleY = z;
         if (ZoomLabel is not null)
             ZoomLabel.Text = $"{Math.Round(z * 100)}%";
+
+        if (keepCentre && oldZ > 0)
+        {
+            double ratio = z / oldZ;
+            PageScroll.UpdateLayout();
+            PageScroll.ScrollToHorizontalOffset(Math.Max(0, cx * ratio - PageScroll.ViewportWidth / 2));
+            PageScroll.ScrollToVerticalOffset(Math.Max(0, cy * ratio - PageScroll.ViewportHeight / 2));
+        }
     }
 
     private void SetZoom(ZoomMode mode, double? custom = null)
     {
         _zoomMode = mode;
         if (custom is double c) _customZoom = c;
-        ApplyZoom();
+        ApplyZoom(keepCentre: true);
     }
 
     private void ZoomBestFit_Click(object sender, RoutedEventArgs e) => SetZoom(ZoomMode.BestFit);
