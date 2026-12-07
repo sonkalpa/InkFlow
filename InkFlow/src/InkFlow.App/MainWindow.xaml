@@ -164,7 +164,7 @@
             <Button x:Name="BtnColor" Style="{StaticResource ToolButton}" Click="Color_Click"
                     ToolTip="Ink colour" AutomationProperties.Name="Ink colour">
               <Border x:Name="ColorSwatch" MinWidth="17" MinHeight="17" CornerRadius="8.5"
-                      Background="#FF1B1F2A" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" />
+                      Background="{DynamicResource TextBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" />
             </Button>
             <Button x:Name="BtnBrush" Style="{StaticResource ToolButton}" Click="Brush_Click"
                     ToolTip="Brush — click to cycle" MinWidth="86" AutomationProperties.Name="Brush">
@@ -417,7 +417,7 @@
             <Border Grid.Row="0" Padding="28,20,28,10">
               <Grid>
                 <StackPanel VerticalAlignment="Center">
-                  <TextBlock x:Name="LibraryTitle" Text="All Notes" FontSize="26" FontWeight="Bold" />
+                  <TextBlock x:Name="LibraryTitle" Text="All Notes" FontSize="30" FontWeight="SemiBold" />
                   <TextBlock x:Name="LibrarySubtitle" Text="Your notebooks" FontSize="12"
                              Foreground="{DynamicResource TextMutedBrush}" Margin="0,3,0,0" />
                 </StackPanel>
@@ -535,7 +535,7 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                   <DataTemplate>
-                    <Border Margin="8" CornerRadius="16" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                    <Border Margin="8" CornerRadius="18" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
                             MouseLeftButtonUp="NotebookCard_Click"
                             MouseRightButtonUp="NotebookCard_RightClick"
                             KeyDown="NotebookCard_KeyDown"
@@ -561,7 +561,7 @@
                           <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
-                        <Border Grid.Row="0" CornerRadius="12" Background="{Binding CoverBrush}"
+                        <Border Grid.Row="0" CornerRadius="14" Background="{Binding CoverBrush}"
                                 ClipToBounds="True">
                           <Grid>
                             <Ellipse Width="132" Height="132" Fill="#1FFFFFFF"
@@ -635,7 +635,7 @@
             <Border Padding="28,20,28,10">
               <Grid>
                 <StackPanel VerticalAlignment="Center">
-                  <TextBlock Text="Settings" FontSize="26" FontWeight="Bold" />
+                  <TextBlock Text="Settings" FontSize="30" FontWeight="SemiBold" />
                   <TextBlock Text="Changes take effect immediately and are saved automatically."
                              FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3,0,0" />
                 </StackPanel>

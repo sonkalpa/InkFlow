@@ -1,0 +1,70 @@
+# InkFlow — Design
+
+**Reference:** Apple (apple.com) design language, adapted to Windows (WPF).
+Source of truth for tokens: `src/InkFlow.App/App.xaml` (light values) and
+`src/InkFlow.App/ThemeManager.cs` (light and dark palettes). Keep both in sync.
+
+## 1. Principles
+
+- The canvas is the hero. Chrome stays neutral and recedes.
+- One accent colour, used only for interactive and active states.
+- Generous radii on controls (pill buttons, 18px cards), soft shadows.
+- Light and dark themes are first-class; both are switched live by `ThemeManager`.
+
+## 2. Colour tokens
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `BgBrush` | `#F5F5F7` | `#000000` | Window and library background |
+| `SurfaceBrush` | `#FFFFFF` | `#1C1C1E` | Cards, toolbars, inputs |
+| `SurfaceAltBrush` | `#F5F5F7` | `#2C2C2E` | Canvas surround, hover fill |
+| `SidebarBrush` | `#FBFBFD` | `#111113` | Library sidebar |
+| `BorderBrush` | `#D2D2D7` | `#38383A` | Hairlines, dividers |
+| `TextBrush` | `#1D1D1F` | `#F5F5F7` | Primary text |
+| `TextMutedBrush` | `#6E6E73` | `#98989D` | Secondary text, hints |
+| `AccentBrush` | `#0066CC` | `#2997FF` | Active tool, links, focus |
+| `AccentHoverBrush` | `#0071E3` | `#4DA8FF` | Primary button hover |
+| `AccentSoftBrush` | `#E5F0FB` | `#0D2A47` | Active/selected background |
+| `DangerBrush` | `#FF3B30` | `#FF453A` | Destructive actions |
+| `DangerSoftBrush` | `#FDECEB` | `#3A1B1A` | Destructive hover background |
+
+Notebook cover gradients are user content and are intentionally excluded from the token set.
+
+## 3. Shape and elevation
+
+| Element | Radius | Notes |
+|---|---|---|
+| Buttons (tool, nav, segment, primary) | 980 (pill) | |
+| Inputs, combo boxes, menus | 9–10 | Being aligned to pill/rounded scale |
+| Notebook cards | 18 | |
+| Notebook cover | 14 | |
+| Section cards (Settings) | 18, padding 20 | |
+
+Shadows: `CardShadow` (blur 20, depth 2, opacity 0.06), `CardShadowHover` (blur 28, depth 6, opacity 0.12), `ToolbarShadow` (blur 24, depth 4, opacity 0.10). Page sheet shadow is unchanged.
+
+## 4. Typography
+
+- Family: `Segoe UI Variable Text, Segoe UI` (Apple SF Pro is not available on Windows).
+- Page titles: 30px SemiBold. Section titles: 15px SemiBold. Body: 12.5–13px. Captions: 10.5–11.5px.
+
+## 5. Components
+
+Styles live in `App.xaml`: `ToolButton`, `ActiveToolButton`, `IconButton`, `PrimaryButton`, `SecondaryButton`, `DangerButton`, `NavItem`, `NavItemActive`, `CaptionButton`, `CaptionCloseButton`, `PanelBorder`, `SectionCard`, `ChipButton`, `SegmentButton`. Controls restyled globally: `TextBox`, `ComboBox`, `Slider`, `CheckBox`, `ListBox`, `ContextMenu`, `MenuItem`, `ToolTip`.
+
+## 6. Accessibility
+
+- Text contrast: `TextBrush` on `BgBrush` and `SurfaceBrush` meets WCAG AA in both themes.
+- Focus: inputs and cards show the accent border on keyboard focus.
+- Controls keep `AutomationProperties.Name` and tooltips.
+
+## 7. Rules
+
+- Do not hardcode colours in XAML or code-behind. Use `{DynamicResource ...}` tokens.
+- Exception: user content (notebook cover gradients, ink colour palette).
+- Styling changes must not change layout logic, bindings or behaviour.
+
+## 8. Status
+
+- Light and dark palettes applied: done.
+- Pill buttons, radii, heading weight, hardcoded colour cleanup: done.
+- Visual verification on a running build: **Unknown — project owner to confirm by 2026-12-14.**

@@ -12,18 +12,18 @@
 
       <!-- ============ DESIGN TOKENS ============ -->
       <!-- Colors (light theme; ThemeManager swaps the brushes in place for dark mode) -->
-      <Color x:Key="ColorBg">#FFF7F8FC</Color>
+      <Color x:Key="ColorBg">#FFF5F5F7</Color>
       <Color x:Key="ColorSurface">#FFFFFFFF</Color>
-      <Color x:Key="ColorSurfaceAlt">#FFF1F3F8</Color>
-      <Color x:Key="ColorSidebar">#FFFDFDFE</Color>
-      <Color x:Key="ColorBorder">#FFE3E6EE</Color>
-      <Color x:Key="ColorText">#FF1B1F2A</Color>
-      <Color x:Key="ColorTextMuted">#FF6B7280</Color>
-      <Color x:Key="ColorAccent">#FF4F7CFF</Color>
-      <Color x:Key="ColorAccentHover">#FF3B66E8</Color>
-      <Color x:Key="ColorAccentSoft">#FFE8EEFF</Color>
-      <Color x:Key="ColorDanger">#FFE5484D</Color>
-      <Color x:Key="ColorDangerSoft">#FFFDEBEC</Color>
+      <Color x:Key="ColorSurfaceAlt">#FFF5F5F7</Color>
+      <Color x:Key="ColorSidebar">#FFFBFBFD</Color>
+      <Color x:Key="ColorBorder">#FFD2D2D7</Color>
+      <Color x:Key="ColorText">#FF1D1D1F</Color>
+      <Color x:Key="ColorTextMuted">#FF6E6E73</Color>
+      <Color x:Key="ColorAccent">#FF0066CC</Color>
+      <Color x:Key="ColorAccentHover">#FF0071E3</Color>
+      <Color x:Key="ColorAccentSoft">#FFE5F0FB</Color>
+      <Color x:Key="ColorDanger">#FFFF3B30</Color>
+      <Color x:Key="ColorDangerSoft">#FFFDECEB</Color>
 
       <SolidColorBrush x:Key="BgBrush" Color="{StaticResource ColorBg}" />
       <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource ColorSurface}" />
@@ -51,9 +51,9 @@
       <FontFamily x:Key="FontFamily">Segoe UI Variable Text, Segoe UI</FontFamily>
 
       <!-- Shadows -->
-      <DropShadowEffect x:Key="CardShadow" BlurRadius="16" ShadowDepth="4" Opacity="0.08" Color="#FF000000" />
-      <DropShadowEffect x:Key="CardShadowHover" BlurRadius="24" ShadowDepth="8" Opacity="0.16" Color="#FF000000" />
-      <DropShadowEffect x:Key="ToolbarShadow" BlurRadius="20" ShadowDepth="6" Opacity="0.12" Color="#FF000000" />
+      <DropShadowEffect x:Key="CardShadow" BlurRadius="20" ShadowDepth="2" Opacity="0.06" Color="#FF000000" />
+      <DropShadowEffect x:Key="CardShadowHover" BlurRadius="28" ShadowDepth="6" Opacity="0.12" Color="#FF000000" />
+      <DropShadowEffect x:Key="ToolbarShadow" BlurRadius="24" ShadowDepth="4" Opacity="0.10" Color="#FF000000" />
 
       <!-- ============ BASE STYLES ============ -->
       <Style TargetType="Window">
@@ -163,7 +163,7 @@
         <Setter Property="Template">
           <Setter.Value>
             <ControlTemplate TargetType="Button">
-              <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="10"
+              <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="980"
                       Padding="{TemplateBinding Padding}">
                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
                                   TextElement.FontFamily="{TemplateBinding FontFamily}"
@@ -297,7 +297,7 @@
       <!-- Surfaces -->
       <Style x:Key="PanelBorder" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
-        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="CornerRadius" Value="18" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="6" />
@@ -306,7 +306,7 @@
 
       <Style x:Key="SectionCard" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
-        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="CornerRadius" Value="18" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="20" />

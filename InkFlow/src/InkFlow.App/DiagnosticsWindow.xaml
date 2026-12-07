@@ -8,7 +8,7 @@
     <StackPanel Margin="16">
 
       <TextBlock Text="Devices" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,6" />
-      <ListBox x:Name="DeviceList" Height="90" Background="#FF26272D" BorderThickness="0"
+      <ListBox x:Name="DeviceList" Height="90" Background="{DynamicResource SurfaceAltBrush}" BorderThickness="0"
                Foreground="{DynamicResource TextFg}" FontSize="12" />
 
       <TextBlock Text="Live pen test" FontSize="14" FontWeight="SemiBold" Margin="0,14,0,6" />
@@ -18,7 +18,7 @@
           <ColumnDefinition Width="150" />
         </Grid.ColumnDefinitions>
         <!-- pressure plot -->
-        <Border Background="#FF26272D" CornerRadius="8" Padding="4" Height="120">
+        <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="8" Padding="4" Height="120">
           <Canvas x:Name="PressurePlot" ClipToBounds="True" />
         </Border>
         <StackPanel Grid.Column="1" Margin="10,0,0,0">
