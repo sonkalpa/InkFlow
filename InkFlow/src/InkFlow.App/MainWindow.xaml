@@ -6,7 +6,7 @@
         Title="InkFlow"
         Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}"
         WindowStartupLocation="CenterScreen"
-        KeyDown="Window_KeyDown" StateChanged="Window_StateChanged"
+        KeyDown="Window_KeyDown"
         Stylus.IsPressAndHoldEnabled="False"
         Stylus.IsFlicksEnabled="False"
         Stylus.IsTapFeedbackEnabled="False"
@@ -17,11 +17,6 @@
          launcher icon; decoding the ICO here would use its 16 px frame. -->
     <BitmapImage UriSource="pack://application:,,,/Assets/inkflow-logo.png" />
   </Window.Icon>
-
-  <WindowChrome.WindowChrome>
-    <WindowChrome CaptionHeight="34" ResizeBorderThickness="6"
-                  GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="True" />
-  </WindowChrome.WindowChrome>
 
   <Grid x:Name="RootGrid">
     <Grid.Resources>
@@ -98,43 +93,9 @@
         </Style.Triggers>
       </Style>
     </Grid.Resources>
-    <Grid.RowDefinitions>
-      <RowDefinition x:Name="TitleBarRow" Height="34" />
-      <RowDefinition Height="*" />
-    </Grid.RowDefinitions>
-
-    <!-- Shared title bar (native caption: drag, double-click and Snap behaviour) -->
-    <Grid x:Name="TitleBar" Grid.Row="0" Background="{DynamicResource BgBrush}">
-      <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
-        <!-- The small mark belongs to the note workspace only; the library shows
-             its single, large brand mark in the sidebar. -->
-        <ui:Logo x:Name="TitleLogo" Width="22" Height="22" Margin="0,0,8,0" Click="Logo_Click"
-                 Visibility="Collapsed"
-                 WindowChrome.IsHitTestVisibleInChrome="True"
-                 ToolTip="Go to library (Ctrl+L)" AutomationProperties.Name="Go to library" />
-        <TextBlock x:Name="TitleText" Text="" FontSize="12" FontWeight="SemiBold"
-                   VerticalAlignment="Center" Visibility="Collapsed" />
-      </StackPanel>
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center"
-                  Margin="0,0,10,0" WindowChrome.IsHitTestVisibleInChrome="True">
-        <Button Style="{StaticResource CaptionButton}" Click="Minimize_Click" ToolTip="Minimize"
-                AutomationProperties.Name="Minimize">
-          <ui:Icon Data="{StaticResource IcoMinimize}" Width="12" Height="12" />
-        </Button>
-        <Button x:Name="MaximizeButton" Style="{StaticResource CaptionButton}" Click="Maximize_Click"
-                ToolTip="Maximize" AutomationProperties.Name="Maximize"
-                MouseEnter="MaximizeButton_MouseEnter" MouseLeave="MaximizeButton_MouseLeave">
-          <ui:Icon x:Name="MaximizeIcon" Data="{StaticResource IcoMaximize}" Width="12" Height="12" />
-        </Button>
-        <Button Style="{StaticResource CaptionCloseButton}" Click="Close_Click" ToolTip="Close"
-                AutomationProperties.Name="Close">
-          <ui:Icon Data="{StaticResource IcoClose}" Width="12" Height="12" />
-        </Button>
-      </StackPanel>
-    </Grid>
 
     <!-- Content area -->
-    <Grid Grid.Row="1">
+    <Grid>
 
       <!-- ══════════════════ WORKSPACE ══════════════════ -->
       <Grid x:Name="WorkspaceGrid" Visibility="Collapsed">
@@ -311,8 +272,7 @@
 
         <!-- Sidebar -->
         <Border x:Name="LibrarySidebar" Grid.Column="0" Background="{DynamicResource SidebarBrush}"
-                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0"
-                Margin="0,-34,0,0">
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
           <Grid>
             <Grid.RowDefinitions>
               <RowDefinition Height="Auto" />
@@ -935,13 +895,5 @@
       </Grid>
     </Grid>
 
-    <!-- Shared-element layer. During navigation a single copy of the brand mark
-         flies between the library header and the note title bar, so the two
-         placements read as one continuous element instead of two icons. -->
-    <Canvas x:Name="BrandFlightLayer" Grid.RowSpan="2" Panel.ZIndex="200"
-            IsHitTestVisible="False" Visibility="Collapsed">
-      <ui:Logo x:Name="BrandFlightLogo" Visibility="Collapsed"
-               RenderTransformOrigin="0.5,0.5" />
-    </Canvas>
   </Grid>
 </Window>
