@@ -233,10 +233,12 @@
                       VerticalScrollBarVisibility="Auto"
                       HorizontalContentAlignment="Center"
                       VerticalContentAlignment="Center"
-                      Focusable="False">
-          <Viewbox x:Name="PageZoom" Stretch="Uniform" StretchDirection="Both"
-                   HorizontalAlignment="Center" VerticalAlignment="Center"
-                   Margin="24,14,24,14">
+                      Focusable="False" SizeChanged="PageScroll_SizeChanged">
+          <Grid x:Name="PageZoom" HorizontalAlignment="Center" VerticalAlignment="Center"
+                Margin="24,14,24,14">
+            <Grid.LayoutTransform>
+              <ScaleTransform x:Name="PageScale" ScaleX="1" ScaleY="1" />
+            </Grid.LayoutTransform>
             <Grid x:Name="PageSheet" Width="816" Height="1056">
               <!-- Shadow layer: an empty sheet that only casts the shadow, so the
                    ink surface itself is never routed through a bitmap effect. -->
@@ -253,7 +255,7 @@
               <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
                       CornerRadius="2" IsHitTestVisible="False" />
             </Grid>
-          </Viewbox>
+          </Grid>
         </ScrollViewer>
 
         <Border Grid.Row="2" Background="{DynamicResource SurfaceBrush}" Padding="14,5"
@@ -269,8 +271,32 @@
               <TextBlock x:Name="StatusStrokes" Text="strokes: 0" FontSize="11"
                          Foreground="{DynamicResource TextMutedBrush}" />
             </StackPanel>
-            <TextBlock x:Name="StatusSave" Text="Saved" FontSize="11" HorizontalAlignment="Right"
-                       Foreground="{DynamicResource TextMutedBrush}" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+              <Button Style="{StaticResource ToolButton}" Click="ZoomOut_Click"
+                      ToolTip="Zoom out (Ctrl+-)" AutomationProperties.Name="Zoom out">
+                <TextBlock Text="−" FontSize="13" />
+              </Button>
+              <TextBlock x:Name="ZoomLabel" Text="100%" FontSize="11" VerticalAlignment="Center"
+                         MinWidth="40" TextAlignment="Center" Margin="2,0" />
+              <Button Style="{StaticResource ToolButton}" Click="ZoomIn_Click"
+                      ToolTip="Zoom in (Ctrl++)" AutomationProperties.Name="Zoom in">
+                <TextBlock Text="+" FontSize="13" />
+              </Button>
+              <Button Style="{StaticResource ToolButton}" Click="ZoomBestFit_Click"
+                      ToolTip="Best fit (Ctrl+0)" AutomationProperties.Name="Best fit">
+                <TextBlock Text="Fit" FontSize="11" />
+              </Button>
+              <Button Style="{StaticResource ToolButton}" Click="ZoomFitWidth_Click"
+                      ToolTip="Fit width" AutomationProperties.Name="Fit width">
+                <TextBlock Text="Width" FontSize="11" />
+              </Button>
+              <Button Style="{StaticResource ToolButton}" Click="ZoomActual_Click"
+                      ToolTip="Actual size (Ctrl+1)" AutomationProperties.Name="Actual size">
+                <TextBlock Text="100%" FontSize="11" />
+              </Button>
+              <TextBlock x:Name="StatusSave" Text="Saved" FontSize="11" VerticalAlignment="Center"
+                         Margin="10,0,0,0" Foreground="{DynamicResource TextMutedBrush}" />
+            </StackPanel>
           </Grid>
         </Border>
       </Grid>

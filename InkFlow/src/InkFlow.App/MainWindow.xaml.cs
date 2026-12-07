@@ -1475,13 +1475,62 @@ public partial class MainWindow : Window
         if (size != page.Size)
             page.Size = size;
 
-        // Both the sheet and the surface work in page coordinates. The Viewbox
-        // only scales the rendered result, so input and ink stay aligned.
+        // Both the sheet and the surface work in page coordinates. The zoom
+        // transform only scales the rendered result, so input and ink stay aligned.
         PageSheet.Width = size.Width;
         PageSheet.Height = size.Height;
         Surface.Width = size.Width;
         Surface.Height = size.Height;
+        ApplyZoom();
     }
+
+    private enum ZoomMode { BestFit, FitWidth, Actual, Custom }
+
+    private ZoomMode _zoomMode = ZoomMode.BestFit;
+    private double _customZoom = 1.0;
+    private const double PageMargin = 24;
+    private const double MinZoom = 0.25;
+    private const double MaxZoom = 4.0;
+
+    private double CurrentZoom()
+    {
+        if (PageSheet.Width <= 0 || PageSheet.Height <= 0) return 1.0;
+        double availW = Math.Max(1, PageScroll.ViewportWidth - PageMargin * 2);
+        double availH = Math.Max(1, PageScroll.ViewportHeight - PageMargin * 2);
+        return _zoomMode switch
+        {
+            ZoomMode.BestFit => Math.Min(availW / PageSheet.Width, availH / PageSheet.Height),
+            ZoomMode.FitWidth => availW / PageSheet.Width,
+            ZoomMode.Actual => 1.0,
+            _ => _customZoom,
+        };
+    }
+
+    private void ApplyZoom()
+    {
+        if (PageSheet is null || PageScale is null) return;
+        double z = Math.Clamp(CurrentZoom(), MinZoom, MaxZoom);
+        PageScale.ScaleX = z;
+        PageScale.ScaleY = z;
+        if (ZoomLabel is not null)
+            ZoomLabel.Text = $"{Math.Round(z * 100)}%";
+    }
+
+    private void SetZoom(ZoomMode mode, double? custom = null)
+    {
+        _zoomMode = mode;
+        if (custom is double c) _customZoom = c;
+        ApplyZoom();
+    }
+
+    private void ZoomBestFit_Click(object sender, RoutedEventArgs e) => SetZoom(ZoomMode.BestFit);
+    private void ZoomFitWidth_Click(object sender, RoutedEventArgs e) => SetZoom(ZoomMode.FitWidth);
+    private void ZoomActual_Click(object sender, RoutedEventArgs e) => SetZoom(ZoomMode.Actual);
+    private void ZoomIn_Click(object sender, RoutedEventArgs e) => SetZoom(ZoomMode.Custom, Math.Min(MaxZoom, CurrentZoom() * 1.25));
+    private void ZoomOut_Click(object sender, RoutedEventArgs e) => SetZoom(ZoomMode.Custom, Math.Max(MinZoom, CurrentZoom() / 1.25));
+
+    private void PageScroll_SizeChanged(object sender, SizeChangedEventArgs e) => ApplyZoom();
+
 
     private void UpdateTitle()
     {
@@ -1854,6 +1903,14 @@ public partial class MainWindow : Window
             ToggleFullScreen();
             e.Handled = true;
             return;
+        }
+
+        if (ctrl && !typing && WorkspaceGrid.Visibility == Visibility.Visible)
+        {
+            if (e.Key == Key.D0 || e.Key == Key.NumPad0) { SetZoom(ZoomMode.BestFit); e.Handled = true; return; }
+            if (e.Key == Key.D1 || e.Key == Key.NumPad1) { SetZoom(ZoomMode.Actual); e.Handled = true; return; }
+            if (e.Key == Key.OemPlus || e.Key == Key.Add) { ZoomIn_Click(this, e); e.Handled = true; return; }
+            if (e.Key == Key.OemMinus || e.Key == Key.Subtract) { ZoomOut_Click(this, e); e.Handled = true; return; }
         }
 
         if (ctrl && e.Key == Key.D)

@@ -92,8 +92,8 @@ public sealed class InkSurface : FrameworkElement
 
     private void DrawBackground()
     {
-        double w = ActualWidth <= 0 ? 1200 : ActualWidth;
-        double h = ActualHeight <= 0 ? 800 : ActualHeight;
+        double w = Width is > 0 and var fw && !double.IsNaN(fw) ? fw : ActualWidth <= 0 ? 1200 : ActualWidth;
+        double h = Height is > 0 and var fh && !double.IsNaN(fh) ? fh : ActualHeight <= 0 ? 800 : ActualHeight;
         using var ctx = _bgLayer.RenderOpen();
 
         var bg = new SolidColorBrush(Color.FromArgb(PageBackground.A, PageBackground.R, PageBackground.G, PageBackground.B));
