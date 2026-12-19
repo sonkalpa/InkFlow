@@ -1,84 +1,48 @@
 # Authentication & Security
 
-> **Project:** InkFlow · **Status:** Draft · **Owner:** _unassigned_ · **Updated:** 2026-12-07
+> **Project:** InkFlow · **Status:** Active · **Updated:** 2026-12-19
 
-<!--
-Who can do what, how identity is proven, and which controls protect the system.
-Review this file whenever an auth flow, role or sensitive endpoint changes.
--->
+## Authentication model
 
-## 1. Auth model
+InkFlow is a single-user local desktop app. It has no InkFlow account, sign-in flow, service
+identity, roles, access tokens, refresh tokens, or remote protected routes. Access to the
+Windows user profile is governed by the local operating system account and its file
+permissions. Do not add account or token assumptions to the product without a requirements
+change; see [PRD.md](PRD.md).
 
-_Who authenticates (users, services, agents) and how. Describe the flow in 3–5 steps._
+## Protected data and boundaries
 
-## 2. Identity providers
+| Data | Location / boundary | Guidance |
+|---|---|---|
+| Notebook database and vector strokes | Local application data (`%LOCALAPPDATA%\InkFlow\notebooks.db`) | Keep on the user's device; use the app's backup flow before maintenance. |
+| App settings | Local application data beside the database | Do not put credentials or secrets in settings. |
+| Source and build configuration | GitHub repository / developer workstation | Never commit credentials, signing keys, or user notebook data. |
+| External design tools | Optional browser-based services | Do not send private code, notebook files, or user screenshots without the owner's direction. |
 
-| Provider | Used for | Protocol | Notes |
-|----------|----------|----------|-------|
-| | | | |
+## Security controls
 
-## 3. Sessions & tokens
+- No network listener or remote service is included in the app.
+- Keep dependencies limited to the project needs and review licenses before adoption.
+- Keep local notebook data under the current Windows user's profile.
+- Preserve parameterized database operations and foreign-key constraints when changing
+  storage code.
+- Do not log notebook contents, credentials, or other private user data.
+- Keep backups under user control and do not transmit them automatically.
+- Review import and export paths for path validation and overwrite behavior when those
+  features are added.
 
-| Item | Value |
-|------|-------|
-| Access token | JWT, 15 min |
-| Refresh token | Rotating, 30 days |
-| Storage | `httpOnly; Secure; SameSite=Lax` cookie |
-| Revocation | |
-| MFA | |
+## Threats to consider
 
-## 4. Roles & permissions
+| Threat | Scenario | Mitigation / status |
+|---|---|---|
+| Data loss | Process interruption while saving | SQLite WAL and full synchronous writes are configured; backup/restore remains user-controlled. |
+| Local disclosure | Another local account reads notebook files | Rely on Windows profile permissions; no app-level encryption is currently documented. |
+| Malformed input | Corrupt or unexpected local data is loaded | Handle parsing/storage failures without crashing; add regression coverage for each discovered case. |
+| Supply-chain issue | A package or copied component adds risk | Review necessity, license, and updates before adding it; no web UI packages are needed for the WPF app. |
 
-| Role | Can | Cannot |
-|------|-----|--------|
-| Guest | | |
-| User | | |
-| Admin | | |
+## Secrets, incidents, and security tests
 
-## 5. Protected surfaces
-
-| Route / resource | Public? | Required role | Notes |
-|------------------|---------|---------------|-------|
-| | | | |
-
-## 6. Security controls
-
-- [ ] Input validated server-side against a schema.
-- [ ] Output encoded; no raw HTML injection.
-- [ ] CSRF protection on cookie-authenticated mutations.
-- [ ] CORS allowlist; no `*` together with credentials.
-- [ ] Rate limiting on auth and write endpoints.
-- [ ] Passwords hashed with Argon2id (or bcrypt cost ≥ 12).
-- [ ] Secrets in env/secret manager, never in git.
-- [ ] Security headers: CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, frame protection.
-- [ ] Dependency audit in CI.
-- [ ] Logs redact tokens, passwords and PII.
-- [ ] Uploads validated (type, size, isolated storage).
-- [ ] Least-privilege database and service accounts.
-
-## 7. Threat model
-
-| Threat | Scenario | Mitigation | Residual risk |
-|--------|----------|------------|---------------|
-| Spoofing | | | |
-| Tampering | | | |
-| Repudiation | | | |
-| Information disclosure | | | |
-| Denial of service | | | |
-| Elevation of privilege | | | |
-
-## 8. Secrets
-
-| Secret | Stored where | Rotated | Owner |
-|--------|--------------|---------|-------|
-| | | | |
-
-## 9. Incident response
-
-_Detect → contain → eradicate → recover → learn. Include contacts and channels._
-
-## 10. Security tests
-
-| Test | Type | Where it runs |
-|------|------|---------------|
-| | | |
+The app has no runtime secrets or authentication incident process. If a vulnerability or data
+loss issue is found, record reproduction steps and affected versions in the project issue
+tracker and add a regression check where practical. Security-sensitive changes must update
+this file and [TESTING.md](TESTING.md).

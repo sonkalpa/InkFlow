@@ -1,80 +1,66 @@
 # Database
 
-> **Project:** InkFlow · **Status:** Draft · **Owner:** _unassigned_ · **Updated:** 2026-12-07
+> **Project:** InkFlow · **Status:** Active · **Updated:** 2026-12-19
 
-<!--
-Schema documentation. Every table gets a section: purpose, columns, indexes, relationships.
-Update in the same change as the migration.
--->
-
-## 1. Engine
+## Engine and location
 
 | Item | Value |
-|------|-------|
-| Engine & version | |
-| Hosting | |
-| ORM / query layer | |
-| Migration tool | |
+|---|---|
+| Engine | SQLite via `Microsoft.Data.Sqlite` |
+| Hosting | Local file; no database server |
+| Default library | `%LOCALAPPDATA%\InkFlow\notebooks.db` |
+| Settings | JSON file beside the notebook database |
+| Query layer | `InkFlow.Storage.NotebookStore` |
+| Journal | WAL; foreign keys enabled; synchronous mode `FULL` |
 
-## 2. ERD
+The database path is resolved by `NotebookStore.DefaultLibraryPath()`. Users can open the
+storage folder and create a backup from Settings.
 
-```mermaid
-erDiagram
-  USERS ||--o{ POSTS : writes
-```
+## Tables
 
-## 3. Tables
+### `notebooks`
 
-### `example_table`
+One row per notebook. IDs are text GUIDs. Fields include `title`, `folder`, `favorite`,
+`sort_order`, `created_utc`, `modified_utc`, and nullable `deleted_utc` and
+`last_opened_utc` fields. `deleted_utc` implements the trash/soft-delete state; permanent
+removal is an explicit purge operation.
 
-_Purpose: what one row represents._
+### `pages`
 
-| Column | Type | Null | Default | Constraints |
-|--------|------|------|---------|-------------|
-| `id` | uuid | no | `gen_random_uuid()` | PK |
-| `created_at` | timestamptz | no | `now()` | |
+One row per page, linked to `notebooks(id)` with `ON DELETE CASCADE`. Stores page title,
+order, template, width/height, RGBA background, stroke count, timestamps, and an optional
+serialized page `blob`. Strokes remain editable vector data rather than being flattened into
+an image.
 
-**Indexes:** `idx_example_...`
-**Relationships:** …
-**Notes:** …
+### `folders`
 
-<!-- Copy the block above for every table. -->
+One row per folder path, with `created_utc`. Keeping folder rows separately allows empty
+folders to persist. Notebook rows also store their current folder path.
 
-## 4. Conventions
+## Indexes and relationships
 
-- snake_case, plural table names.
-- Primary keys: UUID v7 (or bigint identity — pick one and stay consistent).
-- All timestamps `timestamptz`, stored in UTC.
-- Soft delete policy: _none / `deleted_at` on which tables_.
-- Foreign keys always declared; cascade rules explicit.
+- `idx_pages_notebook` on `(notebook_id, sort_order)` supports ordered page lookup.
+- `idx_notebooks_order` on `(sort_order)` supports ordered notebook listing.
+- `pages.notebook_id` references `notebooks.id`; deleting a notebook cascades to its pages.
 
-## 5. Migrations
+## Schema changes and durability
 
-- Forward-only, reviewed, tested on a copy first.
-- Never edit an applied migration.
-- Destructive changes require a backup and a written rollback note.
-- One logical change per migration; name it `YYYYMMDDHHMM_description`.
+`NotebookStore.EnsureSchema` creates missing tables and indexes. Existing library changes
+are additive: the current startup migration adds `deleted_utc` and `last_opened_utc` when
+absent and reconstructs folder rows from notebook paths. Preserve existing user data when
+changing this schema. Add migration coverage to `Storage.Tests` and update this document in
+the same change.
 
-## 6. Access & security
+WAL mode and `synchronous=FULL` are configured when opening the library. Do not copy a live
+SQLite file manually while its WAL is active; use the app's backup action or close the app
+before file-level maintenance.
 
-- Roles and least privilege:
-- Row-level security: _enabled on which tables_.
-- PII columns and handling:
-- Encryption at rest / in transit:
-- Who can run migrations in production:
+## Data handling
 
-## 7. Seeds & fixtures
+- Notebook data stays on the device; there is no cloud database or remote sync.
+- Keep test fixtures synthetic. Never commit a user's library or backup.
+- Use parameterized SQL for values and retain foreign-key enforcement.
+- Settings and notebook storage can be reset through the app; back up first.
 
-_How to load local data; where seed files live._
-
-## 8. Backup & retention
-
-| What | Frequency | Retention | Restore tested |
-|------|-----------|-----------|----------------|
-| | | | |
-
-## 9. Known issues
-
-| Issue | Impact | Workaround |
-|-------|--------|------------|
-| | | |
+Source of truth: [`src/InkFlow.Storage/NotebookStore.cs`](../src/InkFlow.Storage/NotebookStore.cs)
+and the serializers under `src/InkFlow.Documents/Serialization/`.

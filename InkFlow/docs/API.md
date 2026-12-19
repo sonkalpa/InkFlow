@@ -1,76 +1,40 @@
 # API
 
-> **Project:** InkFlow · **Status:** Draft · **Owner:** _unassigned_ · **Updated:** 2026-12-07
+> **Project:** InkFlow · **Status:** Active · **Updated:** 2026-12-19
 
-<!--
-Contract documentation. The OpenAPI/schema file is the machine source of truth; this file explains intent.
--->
+## Scope
 
-## 1. Conventions
+InkFlow is a local Windows desktop application. It does not expose an HTTP API, webhooks,
+public endpoints, or a remote client/server contract. The REST, bearer-token, pagination,
+and CORS sections in the original scaffold did not apply and have been removed.
 
-| Item | Value |
-|------|-------|
-| Base URL | |
-| Versioning | `/v1`, additive changes only |
-| Auth | Bearer token — see [AUTHENTICATION.md](AUTHENTICATION.md) |
-| Content type | `application/json` |
-| Errors | RFC 9457 `application/problem+json` |
-| Pagination | Cursor (`?cursor=&limit=`) |
-| Idempotency | `Idempotency-Key` on POST |
-| Rate limits | |
-| CORS | Allowlist only |
+## Internal contracts
 
-## 2. Endpoints
+The app is split into C# projects. Public types and methods in those projects are the
+internal contracts between layers; the source code and XML documentation are authoritative.
+The current project map is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
-| Method | Path | Purpose | Auth | Success | Errors |
-|--------|------|---------|------|---------|--------|
-| GET | `/v1/health` | Liveness | none | 200 | — |
-| | | | | | |
+| Project | Contract boundary |
+|---|---|
+| `InkFlow.Core` | Stroke, brush, smoothing, and pressure behavior |
+| `InkFlow.Input` | Device and pointer input delivered to the app |
+| `InkFlow.Rendering` | Ink surface and page rendering operations |
+| `InkFlow.Documents` | Notebook, page, and stroke document model |
+| `InkFlow.Storage` | Local notebook/settings persistence |
+| `InkFlow.App` | WPF views, commands, and user interaction |
 
-## 3. Endpoint detail
+When changing a public cross-project contract, update the XML comments, dependent call sites,
+and the relevant feature, architecture, or storage documentation in the same change.
 
-<!-- Copy this block per endpoint. -->
+## Network and error behavior
 
-### `POST /v1/example`
+There are no network requests to retry and no HTTP error codes to document. File and storage
+failures are handled within the app and should leave user data recoverable; see
+[DATABASE.md](DATABASE.md) and [DEBUGGING.md](DEBUGGING.md).
 
-- **Purpose:**
-- **Auth / scopes:**
-- **Request:**
+## Related documents
 
-```json
-{}
-```
-
-- **Response `201`:**
-
-```json
-{}
-```
-
-- **Errors:**
-- **Notes:**
-
-## 4. Error codes
-
-| Code | HTTP | Meaning | Client action |
-|------|------|---------|---------------|
-| `invalid_request` | 400 | Validation failed | Fix payload |
-| `unauthorized` | 401 | Missing/invalid token | Re-authenticate |
-| `forbidden` | 403 | Role lacks permission | Do not retry |
-| `not_found` | 404 | Resource missing | — |
-| `rate_limited` | 429 | Quota exceeded | Back off |
-| `internal` | 500 | Unexpected failure | Retry with backoff |
-
-## 5. Webhooks
-
-| Event | Direction | Payload | Retry policy | Signature |
-|-------|-----------|---------|--------------|-----------|
-| | | | | |
-
-## 6. Integrations
-
-_Third-party services are documented in [INTEGRATIONS.md](INTEGRATIONS.md)._
-
-## 7. Contract source of truth
-
-_OpenAPI file, generated client, or schema path. Regeneration command._
+- Local persistence: [DATABASE.md](DATABASE.md)
+- Runtime dependencies: [INTEGRATIONS.md](INTEGRATIONS.md)
+- Authentication and security: [AUTHENTICATION.md](AUTHENTICATION.md)
+- Automated and manual checks: [TESTING.md](TESTING.md)

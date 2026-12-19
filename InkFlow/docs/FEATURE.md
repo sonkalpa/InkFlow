@@ -1,38 +1,27 @@
 # Features
 
-> **Project:** InkFlow · **Status:** Living · **Owner:** _unassigned_ · **Updated:** 2026-12-07
+> **Project:** InkFlow · **Status:** Living · **Updated:** 2026-12-19
 
-<!--
-Index of shipped and planned features, one section per feature.
-A feature is not shipped until its section is complete and its tests exist.
--->
+Requirements and priorities are defined in [PRD.md](PRD.md); milestone sequencing is in
+[PLAN.md](PLAN.md) and [`../TASKS.md`](../TASKS.md). This file is a concise feature index.
+Hardware-dependent acceptance stays pending until checked on a real device.
 
 ## Index
 
-| ID | Feature | Status | Owner | Links |
-|----|---------|--------|-------|-------|
-| F-001 | | Planned | | |
+| ID | Feature | Status | Source |
+|---|---|---|---|
+| F-001 | Handwriting input, brushes, smoothing, erasing, and undo/redo | Implemented; tablet feel verification pending | PRD FR-001–FR-007; `InkFlow.Core`, `InkFlow.Input`, `InkFlow.Rendering` |
+| F-002 | Notebook library, pages, templates, folders, search, favorites, and trash | Implemented | `InkFlow.Documents`, `InkFlow.Storage`, `InkFlow.App` |
+| F-003 | Local autosave, recovery, and user-controlled backups | Implemented | `InkFlow.Storage`; see [DATABASE.md](DATABASE.md) |
+| F-004 | Light, dark, and system theme with Windows desktop workspace | Implemented; visual confirmation tracked in plan | [DESIGN.md](DESIGN.md), `InkFlow.App` |
+| F-005 | PDF import, annotation, and export | Planned; not started | PRD §4.4; roadmap |
+| F-006 | Tablet diagnostics for device, pressure, and report rate | Implemented; device-specific verification pending | `InkFlow.Input.DiagnosticsCollector`, `InkFlow.App` |
 
-**Status:** Planned · In progress · In review · Shipped · Deprecated
+## Acceptance notes
 
-## Feature detail
-
-<!-- Copy this block for each feature and keep the index in sync. -->
-
-### F-000 — Feature name
-
-- **Status:**
-- **Owner:**
-- **Summary:** _One paragraph a non-technical reader understands._
-- **User story:** As a …, I want …, so that …
-- **Acceptance criteria:**
-  - [ ] Given … when … then …
-  - [ ] Given … when … then …
-- **Design:** _link to DESIGN.md section_
-- **Data:** _tables/fields → DATABASE.md_
-- **API:** _endpoints → API.md_
-- **Security:** _auth, permissions, abuse cases → AUTHENTICATION.md_
-- **Tests:** _unit / integration / e2e → TESTING.md_
-- **Rollout:** _feature flag, migration, comms_
-- **Metrics:** _what proves it works_
-- **Open questions:**
+- For F-001 and F-006, check pressure, palm behavior, device detection, and pen-to-ink feel
+  using [TESTING.md](TESTING.md). Do not mark performance targets achieved without data.
+- For F-002 and F-003, preserve vector stroke data and verify persistence after restart.
+- For F-004, use theme resources in the app and keep this design brief in sync with the
+  WPF implementation.
+- F-005 requires a separate milestone and requirements review before implementation.

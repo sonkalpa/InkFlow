@@ -1,54 +1,33 @@
 # Integrations
 
-> **Project:** InkFlow · **Status:** Draft · **Owner:** _unassigned_ · **Updated:** 2026-12-07
+> **Project:** InkFlow · **Status:** Active · **Updated:** 2026-12-19
 
-<!--
-Every third-party system this project talks to, in either direction.
-One detail section per integration, kept in sync with the code that calls it.
--->
+## Runtime inventory
 
-## 1. Inventory
+InkFlow has no remote service integrations, inbound webhooks, cloud sync, telemetry service,
+or account provider. Network access is not required for normal note-taking.
 
-| ID | Service | Purpose | Direction | Protocol | Auth | Env vars | Owner |
-|----|---------|---------|-----------|----------|------|----------|-------|
-| I-001 | | | out | REST | | | |
+| Boundary | Purpose | Data sent outside the device | Status |
+|---|---|---:|---|
+| Windows pointer/stylus APIs | Receive pen, touch, and mouse input | No | Used by the desktop app |
+| SQLite through `Microsoft.Data.Sqlite` | Store notebook metadata and vector page data | No | Used locally |
+| Optional browser-based design/media references | Visual research or separately authored demo media | Only if a person chooses to submit material | Not part of the app runtime; see [DESIGN.md](DESIGN.md) |
 
-**Direction:** outbound (we call them) · inbound (they call us) · both.
+SQLite and Windows APIs are local platform/library boundaries, not hosted integrations. Their
+implementation is described in [ARCHITECTURE.md](ARCHITECTURE.md) and [DATABASE.md](DATABASE.md).
 
-## 2. Integration detail
+## Inbound and outbound network activity
 
-<!-- Copy this block per integration. -->
+| Direction | Current behavior |
+|---|---|
+| Inbound | None; InkFlow does not host an API or webhook endpoint. |
+| Outbound | None required by the app's note-taking features. |
 
-### I-000 — Service name
+Do not add telemetry, sync, authentication, or hosted services as an incidental dependency.
+Any future network feature needs explicit product requirements, a data-flow review, and
+updates to [PRD.md](PRD.md), [AUTHENTICATION.md](AUTHENTICATION.md), and this file.
 
-- **Purpose:**
-- **Contract:** _endpoints/events used, link to their docs_
-- **Auth & scopes:**
-- **Payloads:** _request/response or event shape_
-- **Retries & idempotency:**
-- **Rate limits & quotas:**
-- **Failure modes:** _timeout, 4xx, 5xx, duplicate delivery_
-- **Sandbox:** _how to test without production keys_
-- **Monitoring:** _where failures surface_
-- **Cost:**
-- **Offboarding:** _how to revoke access and remove data_
+## Development references
 
-## 3. Inbound webhooks
-
-| Source | Event | Verification | Handler | Retry behavior |
-|--------|-------|--------------|---------|----------------|
-| | | | | |
-
-## 4. Data mapping
-
-| Our field | Their field | Transform | Notes |
-|-----------|-------------|-----------|-------|
-| | | | |
-
-## 5. Testing
-
-_How each integration is tested in CI and manually. Link [TESTING.md](TESTING.md)._
-
-## 6. Secrets
-
-_Reference env var names only. State storage and rotation owner._
+Websites and repositories used for design research are listed in [DESIGN.md](DESIGN.md).
+They are not integrations and should not be represented as runtime dependencies here.

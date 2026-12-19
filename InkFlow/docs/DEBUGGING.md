@@ -1,72 +1,42 @@
 # Debugging
 
-> **Project:** InkFlow · **Status:** Draft · **Owner:** _unassigned_ · **Updated:** 2026-12-07
+> **Project:** InkFlow · **Status:** Active · **Updated:** 2026-12-19
 
-<!--
-How to diagnose failures fast, where the signals live, and what we already learned the hard way.
-Add a runbook entry after every non-trivial incident.
--->
+## Workflow
 
-## 1. Workflow
+1. Reproduce with a small notebook or input sequence and record the Windows/device details.
+2. Identify the layer: WPF app, input, core stroke processing, rendering, documents, or storage.
+3. Inspect the relevant state with the Visual Studio debugger or reproduce with a focused test.
+4. Change one cause at a time; add a regression test for deterministic failures.
+5. Update the matching project document when behavior or a known limitation changes.
 
-1. Reproduce with the smallest possible input.
-2. Stabilise — does it fail every time, or only under a condition?
-3. Isolate the layer: UI, API, DB, integration, environment.
-4. Hypothesise and change one variable at a time.
-5. Fix the cause, not the symptom.
-6. Add a regression test.
-7. Record it in this file.
+## Tools and signals
 
-## 2. Tools
+| Need | Where |
+|---|---|
+| Build and test output | `dotnet build InkFlow.sln` and `dotnet test InkFlow.sln` in a Windows terminal |
+| WPF breakpoints and exceptions | Visual Studio debugger |
+| Pen device, pressure, and report rate | In-app **Tablet diagnostics** window; `src/InkFlow.Input/DiagnosticsCollector.cs` |
+| Live ink/rendering path | `src/InkFlow.Rendering/InkSurface.cs` and `src/InkFlow.App` |
+| Notebook database | Settings → Storage → Open folder; default path is `%LOCALAPPDATA%\InkFlow\notebooks.db` |
+| Storage behavior | `src/InkFlow.Storage/NotebookStore.cs` and `tests/Storage.Tests` |
 
-| Need | Tool | Where |
-|------|------|-------|
-| Logs | | |
-| Breakpoints | | |
-| Network inspection | | |
-| DB inspection | | |
+InkFlow does not currently document a hosted error tracker, remote telemetry, or central log
+service. Do not put notebook contents or private data in issue reports.
 
-## 3. Where to look
+## Common symptoms
 
-| Signal | Location | Retention |
-|--------|----------|-----------|
-| App logs | | |
-| Error tracking | | |
-| Metrics | | |
-| Traces | | |
-| DB logs | | |
+| Symptom | First checks |
+|---|---|
+| Pen does not appear | Confirm the device driver works in Windows, open Tablet diagnostics, compare with mouse input, and capture device/OS details. |
+| Pressure stays constant | Check whether the device reports pressure and verify the pressure toggle/curve settings. |
+| Ink trails or appears late | Reproduce with the diagnostics panel; record device report rate and hardware. Do not infer latency without measurement. |
+| Page or notebook is missing | Check selected folder, Trash, and library path before changing files; back up the library first. |
+| Library fails to open | Preserve the original database, note the exception, and inspect with a copy. Do not delete the user's data as a first step. |
+| Theme looks inconsistent | Check token references in `docs/DESIGN.md`, `src/InkFlow.App/App.xaml`, and `ThemeManager.cs`. |
 
-## 4. Common signatures
+## Known limitations
 
-| Symptom | Likely cause | Check | Fix |
-|---------|--------------|-------|-----|
-| | | | |
-
-## 5. Runbooks
-
-<!-- Copy per recurring failure. -->
-
-### Symptom: …
-
-- **Detect:**
-- **Mitigate:**
-- **Root cause:**
-- **Prevent:**
-
-## 6. Known issues
-
-| ID | Symptom | Workaround | Status |
-|----|---------|------------|--------|
-| | | | |
-
-## 7. Escalation
-
-_Who to contact, and what evidence to include: request ID, timestamp, environment, minimal repro._
-
-## 8. Postmortem template
-
-- **Impact:**
-- **Timeline (UTC):**
-- **Root cause:**
-- **What went well / badly:**
-- **Actions:** _owner, due date_
+Performance targets remain unverified until measured on real hardware. Device-specific input
+behavior may depend on Windows and the manufacturer's driver. See [TESTING.md](TESTING.md)
+for the manual checklist and [PRD.md](PRD.md) for target metrics.

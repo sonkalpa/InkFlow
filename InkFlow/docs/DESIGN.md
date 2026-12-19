@@ -53,7 +53,7 @@ Styles live in `App.xaml`: `ToolButton`, `ActiveToolButton`, `IconButton`, `Prim
 
 ## 6. Accessibility
 
-- Text contrast: `TextBrush` on `BgBrush` and `SurfaceBrush` meets WCAG AA in both themes.
+- Text contrast target: `TextBrush` on `BgBrush` and `SurfaceBrush` should meet WCAG AA in both themes; verify the actual color pairs before claiming conformance.
 - Focus: inputs and cards show the accent border on keyboard focus.
 - Controls keep `AutomationProperties.Name` and tooltips.
 
@@ -63,7 +63,26 @@ Styles live in `App.xaml`: `ToolButton`, `ActiveToolButton`, `IconButton`, `Prim
 - Exception: user content (notebook cover gradients, ink colour palette).
 - Styling changes must not change layout logic, bindings or behaviour.
 
-## 8. Status
+## 8. External design resources
+
+These resources are selected for the parts of the project they can help with. They are
+references and optional authoring tools, not runtime dependencies. InkFlow remains a native
+WPF app with zero paid dependencies.
+
+| Resource | Appropriate use | InkFlow decision |
+|---|---|---|
+| [React Bits](https://reactbits.dev/) | Study interaction, motion, and visual composition ideas | Its components target React/CSS, so do not add their source or React/Tailwind packages to the WPF app. Recreate only suitable ideas with WPF styles and keep pen/canvas interactions restrained. |
+| [v0](https://v0.app/docs) | Optional early UI exploration from a prompt or screenshot | Treat output as a disposable visual reference. Generated web code is not part of InkFlow's C# / WPF implementation. |
+| [DESIGN.md format guide](https://designmd.ai/about) | Guidance for keeping design rules readable by coding tools | This file is InkFlow's design brief and the local WPF token files remain the implementation source of truth. |
+| [Motionity](https://www.motionity.app/) | Optional creation of product walkthrough or promotional motion graphics | Use only for separately authored demo media if needed. It is not used to animate the app or process notebook content. |
+| [InkFlow on GitHub](https://github.com/sonkalpa/InkFlow) | Version history, issues, and source review | The project repository is already the source repository; external repositories should be evaluated individually before adopting code. |
+
+Do not upload private source, notebook files, or user screenshots to external tools without
+the project owner's direction. Before copying any third-party code or media into the repo,
+check its license and keep any adopted dependency compatible with the zero-paid-dependency
+constraint.
+
+## 9. Status
 
 - Light and dark palettes applied: done.
 - Pill buttons, radii, heading weight, hardcoded colour cleanup: done.
