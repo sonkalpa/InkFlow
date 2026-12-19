@@ -146,6 +146,7 @@ public partial class MainWindow : Window
 
         // Preferences first: the theme must be right before the first paint.
         _appSettings = _settingsStore.Load();
+        LoadInputSettings();
         ThemeManager.Apply(_appSettings.Theme);
         ThemeManager.ThemeChanged += OnThemeChanged;
 
@@ -252,12 +253,40 @@ public partial class MainWindow : Window
     {
         try
         {
+            _appSettings.PressureEnabled = _settings.PressureEnabled;
+            _appSettings.PressureCurve = _settings.Curve.ToString();
+            _appSettings.PressureGamma = _settings.Gamma;
+            _appSettings.MinPressure = _settings.MinPressure;
+            _appSettings.MaxPressure = _settings.MaxPressure;
+            _appSettings.StabilizerStrength = _settings.StabilizerStrength;
+            _appSettings.PalmRejection = _settings.PalmRejection;
             _settingsStore.Save(_appSettings);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // A read-only profile must not break the session; the next write retries.
         }
+    }
+
+    private void LoadInputSettings()
+    {
+        _settings.PressureEnabled = _appSettings.PressureEnabled;
+        _settings.Curve = Enum.TryParse(_appSettings.PressureCurve, true, out PressureCurveKind curve)
+            ? curve
+            : PressureCurveKind.Gamma;
+        _settings.Gamma = double.IsFinite(_appSettings.PressureGamma)
+            ? Math.Clamp(_appSettings.PressureGamma, 0.3, 3.0)
+            : 1.0;
+        _settings.MinPressure = double.IsFinite(_appSettings.MinPressure)
+            ? Math.Clamp(_appSettings.MinPressure, 0.0, 0.99)
+            : 0.0;
+        _settings.MaxPressure = double.IsFinite(_appSettings.MaxPressure)
+            ? Math.Clamp(_appSettings.MaxPressure, _settings.MinPressure + 0.01, 1.0)
+            : 1.0;
+        _settings.StabilizerStrength = double.IsFinite(_appSettings.StabilizerStrength)
+            ? Math.Clamp(_appSettings.StabilizerStrength, 0.0, 0.9)
+            : 0.45;
+        _settings.PalmRejection = _appSettings.PalmRejection;
     }
 
     private void LoadSettingsIntoUi()
@@ -1790,7 +1819,11 @@ public partial class MainWindow : Window
             if (_diagnostics is null)
             {
                 _diagnostics = new DiagnosticsWindow(_input, _settings);
-                _diagnostics.Closed += (_, _) => _diagnostics = null;
+                _diagnostics.Closed += (_, _) =>
+                {
+                    PersistSettings();
+                    _diagnostics = null;
+                };
                 _diagnostics.Show();
             }
             else

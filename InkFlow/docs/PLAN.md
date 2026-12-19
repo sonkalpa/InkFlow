@@ -6,16 +6,18 @@ Task-level history lives in [../TASKS.md](../TASKS.md). This file tracks the cur
 
 ## 1. Current objective
 
-Finish the Apple-inspired visual pass and verify it on a running build, with M1 manual tablet sign-off still pending.
+Complete the remaining M1 manual tablet verification and publish measured input/rendering
+performance. The current implementation milestone is complete for the notebook library,
+settings, and UI rebuild; PDF annotation is the next planned product milestone.
 
 ## 2. Milestones
 
 | ID | Milestone | Exit criteria | Target | Status |
 |----|-----------|---------------|--------|--------|
-| M-1 | Handwriting engine (M1) | Manual tablet checklist passes | Unknown — Sonkalpa Borah to confirm by 2026-12-14 | Doing |
+| M-1 | Handwriting engine (M1) | Manual tablet checklist passes; performance measured | Unscheduled | Blocked on project-owner hardware check |
 | M-2 | Notebook experience (M2) | Storage, library, templates, autosave | Done | Done |
 | M-3 | UI rebuild (M3) | Icons, sidebar, settings, theming | Done | Done |
-| M-4 | Apple-inspired design pass | Tokens applied, docs updated, visual check | 2026-12-14 | Review |
+| M-4 | PDF annotation | Import, annotate, and export PDFs without harming live writing | Unscheduled | Planned |
 
 ## 3. Work breakdown
 
@@ -28,6 +30,7 @@ Finish the Apple-inspired visual pass and verify it on a running build, with M1 
 | T-005 | Visual check of running app (light and dark) | T-002 | Sonkalpa Borah | Unknown | Todo |
 | T-006 | Measure pen-to-ink latency and report rate | — | Sonkalpa Borah | Unknown | Todo |
 | T-007 | Publish measured performance numbers (TASKS 1.20) | T-006 | Agent | Unknown | Todo |
+| T-008 | Persist tablet pressure and palm-rejection settings | — | Agent | Done | Done |
 
 **Status:** Todo · Doing · Blocked · Review · Done · Dropped
 
@@ -50,6 +53,7 @@ Link [TESTING.md](TESTING.md). Automated suites run on every change. Hardware ch
 | 2026-12-07 | Use Apple (apple.com) design language for the visual pass | Canvas-first, minimal chrome fits the PRD |
 | 2026-12-07 | Keep user content colours (notebook covers, ink palette) out of tokens | Those are user data, not chrome |
 | 2026-12-07 | Styling changes must not alter logic or bindings | Avoid regressions in working features |
+| 2026-12-19 | Persist pressure curve, pressure limits, stabilization, and palm rejection | Keep diagnostics tuning consistent across restarts |
 
 ## 7. Log
 

@@ -52,6 +52,7 @@ Status: ☐ todo · 🔄 in progress · ✅ done · 🚫 dropped
 | 3.7 | Themed control templates (ComboBox/Slider/CheckBox/Menu/ContextMenu) | ✅ | Stock chrome replaced in `App.xaml` |
 | 3.8 | Themed dialogs (`Dialogs.cs`) + crash log (`crash.log`) | ✅ | `MessageBox.Show` call sites replaced |
 | 3.9 | Verification: interactive pass (sidebar, search, keyboard, settings, favorites, trash) | ✅ | Real clicks + UIA; 76/76 tests; Debug+Release 0 warnings/0 errors |
+| 3.10 | Persist tablet pressure, curve, stabilization, and palm-rejection settings | ✅ | Diagnostics changes are saved to `settings.json` and restored on startup |
 
 *(M4+ task tables are created at the start of each milestone.)*
 
@@ -68,5 +69,6 @@ Status: ☐ todo · 🔄 in progress · ✅ done · 🚫 dropped
 - [ ] Palm resting on tablet does not draw ink while pen in range
 - [ ] Eraser button on pen (if present) activates eraser
 - [ ] Report-rate meter shows stable Hz matching driver settings
+- [ ] Pressure curve, limits, stabilizer, and palm-rejection choices survive app restart
 - [ ] Mouse mode still produces clean fixed-width ink
 - [ ] Undo/redo feels instant after hundreds of strokes

@@ -15,7 +15,7 @@ Hardware-dependent acceptance stays pending until checked on a real device.
 | F-003 | Local autosave, recovery, and user-controlled backups | Implemented | `InkFlow.Storage`; see [DATABASE.md](DATABASE.md) |
 | F-004 | Light, dark, and system theme with Windows desktop workspace | Implemented; visual confirmation tracked in plan | [DESIGN.md](DESIGN.md), `InkFlow.App` |
 | F-005 | PDF import, annotation, and export | Planned; not started | PRD §4.4; roadmap |
-| F-006 | Tablet diagnostics for device, pressure, and report rate | Implemented; device-specific verification pending | `InkFlow.Input.DiagnosticsCollector`, `InkFlow.App` |
+| F-006 | Tablet diagnostics for device, pressure, report rate, and persistent input tuning | Implemented; device-specific verification pending | `InkFlow.Input.DiagnosticsCollector`, `InkFlow.App`, `InkFlow.Storage.AppSettings` |
 
 ## Acceptance notes
 

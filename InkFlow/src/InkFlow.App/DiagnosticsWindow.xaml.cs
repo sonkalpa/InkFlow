@@ -11,11 +11,14 @@ namespace InkFlow.App;
 public partial class DiagnosticsWindow : Window
 {
     private readonly InputSettings _settings;
+    private readonly StylusInputSource _source;
+    private readonly Action<bool> _penRangeHandler;
 
     public DiagnosticsWindow(StylusInputSource source, InputSettings settings)
     {
         InitializeComponent();
         _settings = settings;
+        _source = source;
 
         DeviceList.ItemsSource = Tablet.TabletDevices
             .Cast<TabletDevice>()
@@ -30,9 +33,10 @@ public partial class DiagnosticsWindow : Window
         MaxPressure.Value = settings.MaxPressure;
         Stabilizer.Value = settings.StabilizerStrength;
 
-        source.PenRangeChanged += inRange =>
+        _penRangeHandler = inRange =>
             Dispatcher.BeginInvoke(() =>
                 Title = inRange ? "Tablet diagnostics — pen in range ✔" : "Tablet diagnostics");
+        source.PenRangeChanged += _penRangeHandler;
     }
 
     private void Pressure_Changed(object sender, RoutedEventArgs e) => _settings.PressureEnabled = PressureEnabled.IsChecked == true;
@@ -60,6 +64,7 @@ public partial class DiagnosticsWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         CompositionTarget.Rendering -= OnFrame;
+        _source.PenRangeChanged -= _penRangeHandler;
         base.OnClosed(e);
     }
 

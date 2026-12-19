@@ -20,6 +20,14 @@ public sealed class AppSettings
     public bool RestoreLastNotebook { get; set; }
     public string LastNotebookId { get; set; } = "";
 
+    public bool PressureEnabled { get; set; } = true;
+    public string PressureCurve { get; set; } = "Gamma";
+    public double PressureGamma { get; set; } = 1.0;
+    public double MinPressure { get; set; }
+    public double MaxPressure { get; set; } = 1.0;
+    public double StabilizerStrength { get; set; } = 0.45;
+    public bool PalmRejection { get; set; } = true;
+
     public AppSettings Clone() => (AppSettings)MemberwiseClone();
 }
 
