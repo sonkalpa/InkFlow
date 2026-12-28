@@ -301,14 +301,14 @@
         </Setter>
       </Style>
 
-      <!-- Destructive action button: uses DangerSoftBrush on hover -->
+      <!-- Destructive action button: soft danger fill with a hover outline -->
       <Style x:Key="DangerButton" TargetType="Button">
-        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="13,7" />
-        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Padding" Value="14,7" />
+        <Setter Property="FontSize" Value="12.5" />
         <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource PillFocusVisual}" />
@@ -327,11 +327,12 @@
               </Border>
               <ControlTemplate.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                  <Setter TargetName="bd" Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+                  <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
                 </Trigger>
                 <Trigger Property="IsPressed" Value="True">
                   <Setter TargetName="bd" Property="Background" Value="{DynamicResource DangerSoftBrush}" />
-                  <Setter TargetName="bd" Property="Opacity" Value="0.78" />
+                  <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+                  <Setter TargetName="bd" Property="Opacity" Value="0.8" />
                 </Trigger>
                 <Trigger Property="IsEnabled" Value="False">
                   <Setter Property="Opacity" Value="0.35" />
@@ -374,9 +375,19 @@
         <Setter Property="CornerRadius" Value="18" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="Padding" Value="20" />
-        <Setter Property="Margin" Value="0,0,0,14" />
+        <Setter Property="Padding" Value="24,22,24,24" />
+        <Setter Property="Margin" Value="0,0,0,16" />
         <Setter Property="Effect" Value="{StaticResource CardShadow}" />
+      </Style>
+
+      <!-- Soft accent tile behind a Settings section icon -->
+      <Style x:Key="SettingsIconTile" TargetType="Border">
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="CornerRadius" Value="11" />
+        <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
       </Style>
 
       <Style x:Key="SectionTitle" TargetType="TextBlock">
@@ -407,7 +418,7 @@
 
       <!-- Apple-style segmented control track + segments -->
       <Style x:Key="SegmentTrack" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+        <Setter Property="Background" Value="{DynamicResource BgBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="980" />
@@ -420,8 +431,8 @@
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Margin" Value="0" />
-        <Setter Property="Padding" Value="15,7" />
-        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Padding" Value="0,7" />
+        <Setter Property="FontSize" Value="12.5" />
         <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource PillFocusVisual}" />
@@ -489,7 +500,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="6" />
-        <Setter Property="Padding" Value="7,2" />
+        <Setter Property="Padding" Value="8,3" />
         <Setter Property="Margin" Value="0,0,4,0" />
         <Setter Property="VerticalAlignment" Value="Center" />
       </Style>

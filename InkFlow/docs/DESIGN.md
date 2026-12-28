@@ -35,10 +35,10 @@ Notebook cover gradients are user content and are intentionally excluded from th
 | Element | Radius | Notes |
 |---|---|---|
 | Buttons (tool, nav, segment, primary) | 980 (pill) | |
-| Inputs, combo boxes, menus | 9–10 | Being aligned to pill/rounded scale |
+| Inputs, combo boxes, text boxes, menus | 12 | Text and selection controls |
 | Notebook cards | 18 | |
 | Notebook cover | 14 | |
-| Section cards (Settings) | 18, padding 20 | |
+| Section cards (Settings) | 18, padding 24/22, 16px stack gap | |
 
 Shadows: `CardShadow` (blur 20, depth 2, opacity 0.06), `CardShadowHover` (blur 28, depth 6, opacity 0.12), `ToolbarShadow` (blur 24, depth 4, opacity 0.10), `ThumbShadow` (blur 6, depth 1, opacity 0.22), `SegmentShadow` (blur 8, depth 1, opacity 0.10), `ButtonShadow` (blur 10, depth 2, opacity 0.18). Page sheet shadow is unchanged.
 
@@ -49,13 +49,15 @@ Shadows: `CardShadow` (blur 20, depth 2, opacity 0.06), `CardShadowHover` (blur 
 
 ## 5. Components
 
-Styles live in `App.xaml`: `ToolButton`, `ActiveToolButton`, `DangerToolButton`, `IconButton`, `PrimaryButton`, `SecondaryButton`, `DangerButton`, `NavItem`, `NavItemActive`, `PanelBorder`, `SectionCard`, `ChipButton`, `SegmentTrack`, `SegmentButton`, `SegmentButtonActive`, `ToggleSwitch`, `CountBadge`, `KeyCap`, `SearchPill`, `ZoomGroup`, `CardActionButton`. Controls restyled globally: `TextBox`, `ComboBox`, `Slider`, `CheckBox`, `ProgressBar`, `ScrollBar`, `ListBox`, `ContextMenu`, `MenuItem`, `ToolTip`.
+Styles live in `App.xaml`: `ToolButton`, `ActiveToolButton`, `DangerToolButton`, `IconButton`, `PrimaryButton`, `SecondaryButton`, `DangerButton`, `NavItem`, `NavItemActive`, `PanelBorder`, `SectionCard`, `SettingsIconTile`, `ChipButton`, `SegmentTrack`, `SegmentButton`, `SegmentButtonActive`, `ToggleSwitch`, `CountBadge`, `KeyCap`, `SearchPill`, `ZoomGroup`, `CardActionButton`. Controls restyled globally: `TextBox`, `ComboBox`, `Slider`, `CheckBox`, `ProgressBar`, `ScrollBar`, `ListBox`, `ContextMenu`, `MenuItem`, `ToolTip`.
 
 - **Icons (`Themes/Icons.xaml`, `Controls/Icon.cs`):** 53 monochrome 24×24 vector geometries fetched from [Lucide](https://lucide.dev) (`unpkg.com/lucide-static`, ISC licence). Zero icon fonts or Unicode glyphs. `Icon.cs` applies optical stroke clamping (`1.15–2.0px` screen-space) so tiny (11px) badges stay crisp and large (46px) empty-state icons stay delicate.
 - **Toggle switches:** Settings and Tablet Diagnostics boolean options use `ToggleSwitch` (styled semantic `CheckBox`, 42×24 pill track, animated 18×18 sliding thumb with `CubicEase`, live theme-aware track brush).
 - **Buttons & focus:** `DangerButton` and `DangerToolButton` use `DangerSoftBrush` on hover/pressed. Interactive controls use rounded accent keyboard focus visuals (`RoundedFocusVisual` / `PillFocusVisual`) instead of dotted Windows rectangles.
 - **Sliders & scrollbars:** Both workspace `InkFlowSizeSlider` and global `Slider` use theme-aware `SurfaceBrush` thumbs (light and dark safe) with hover halos and subtle shadows. Scrollbars use thin rounded translucent pill thumbs without legacy arrow buttons.
-- **Segmented control & badges:** Theme selection sits inside a `SegmentTrack` pill container with elevated active segment (`SegmentButtonActive`). Sidebar counts use `CountBadge`, search uses `SearchPill`, zoom stepper uses `ZoomGroup`, and keyboard shortcuts in Settings use `KeyCap` badges.
+- **Segmented control & badges:** Theme selection sits inside a `SegmentTrack` pill container (`BgBrush` track, equal 106px segments) with elevated active segment (`SegmentButtonActive`). Sidebar counts use `CountBadge`, search uses `SearchPill`, zoom stepper uses `ZoomGroup`, and keyboard shortcuts in Settings use `KeyCap` badges.
+- **Settings page:** Centered 860px content column (shared by the header and scrolling cards, with a fixed scrollbar gutter). Every `SectionCard` opens with a 36px `SettingsIconTile` (soft accent background, Lucide icon) beside the title and description. Form rows use one shared two-column grid per card so all labels and controls line up; inputs, combo boxes and action buttons are 36px tall, and combos share a fixed 240px width. The About card uses a `SurfaceAltBrush` brand panel with the wordmark in `TextBrush`.
+- **Destructive actions:** `DangerButton` uses a soft `DangerSoftBrush` fill and `DangerBrush` text, gaining a `DangerBrush` outline on hover/press.
 
 ## 6. Accessibility
 
@@ -94,7 +96,7 @@ constraint.
 - Light and dark palettes applied: done.
 - Pill buttons, radii, heading weight, hardcoded colour cleanup: done.
 - Upgraded Lucide vector icon library (53 icons), optical stroke scaling, animated `ToggleSwitch`, `SegmentTrack`, `SearchPill`, `KeyCap`, `CountBadge`, `DangerToolButton`, thin `ScrollBar`, rounded `ProgressBar`, dark-safe slider thumb, `DangerButton` hover fix, keyboard focus rings, and card-grouped Tablet Diagnostics: done.
-- Visual verification on a running build: **Unknown — project owner to confirm by 2026-12-14.**
+- Settings page relayout (centered 860px column, icon tiles, aligned two-column form rows, 36px controls, placeholder for default folder, brand panel, readable wordmark): done. Verified light and dark on the running build (2026-12-29).
 
 ## Page zoom
 

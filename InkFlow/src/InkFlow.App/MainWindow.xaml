@@ -638,317 +638,466 @@
 
           <!-- ══════════════════ SETTINGS ══════════════════ -->
           <Grid x:Name="SettingsView" Background="{DynamicResource BgBrush}" Visibility="Collapsed">
+            <!-- Column 0 is the content pane; column 1 is a fixed gutter so the
+                 scrollbar never shifts the centered settings column. -->
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="11" />
+            </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
               <RowDefinition Height="Auto" />
               <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <Border Padding="28,20,28,10">
-              <Grid>
-                <StackPanel VerticalAlignment="Center">
-                  <TextBlock Text="Settings" FontSize="30" FontWeight="SemiBold" />
-                  <TextBlock Text="Changes take effect immediately and are saved automatically."
-                             FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3,0,0" />
-                </StackPanel>
-                <Button HorizontalAlignment="Right" VerticalAlignment="Center"
-                        Style="{StaticResource SecondaryButton}" Click="SettingsBack_Click" AutomationProperties.Name="Back to notes"
-                        ToolTip="Return to the notebook library">
-                  <StackPanel Orientation="Horizontal">
-                    <ui:Icon Data="{StaticResource IcoChevronLeft}" Width="15" Height="15" Margin="0,0,6,0" />
-                    <TextBlock Text="Back to notes" />
+            <!-- Header: shares the centered 860 px column with the cards below -->
+            <Grid x:Name="SettingsColumn" Grid.Row="0" Grid.Column="0">
+              <Border Width="{Binding ActualWidth, ElementName=SettingsColumn}" MaxWidth="924"
+                      HorizontalAlignment="Center" Padding="32,24,32,12">
+                <Grid>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Settings" FontSize="30" FontWeight="SemiBold" />
+                    <TextBlock Text="Changes take effect immediately and are saved automatically."
+                               FontSize="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,3,0,0" />
                   </StackPanel>
-                </Button>
-              </Grid>
-            </Border>
-
-            <ScrollViewer Grid.Row="1" Padding="28,4,28,28" VerticalScrollBarVisibility="Auto">
-              <StackPanel MaxWidth="880" HorizontalAlignment="Left">
-
-                <!-- Appearance -->
-                <Border Style="{StaticResource SectionCard}">
-                  <StackPanel>
+                  <Button HorizontalAlignment="Right" VerticalAlignment="Center" Height="36" Padding="15,0"
+                          Style="{StaticResource SecondaryButton}" Click="SettingsBack_Click"
+                          AutomationProperties.Name="Back to notes" ToolTip="Return to the notebook library">
                     <StackPanel Orientation="Horizontal">
-                      <ui:Icon Data="{StaticResource IcoPalette}" Width="18" Height="18"
-                               TextElement.Foreground="{DynamicResource AccentBrush}" Margin="0,1,9,0" />
-                      <TextBlock Text="Appearance" Style="{StaticResource SectionTitle}" />
+                      <ui:Icon Data="{StaticResource IcoChevronLeft}" Width="15" Height="15"
+                               VerticalAlignment="Center" Margin="0,0,6,0" />
+                      <TextBlock Text="Back to notes" VerticalAlignment="Center" />
                     </StackPanel>
-                    <TextBlock Text="Choose a theme. System follows the Windows app theme and keeps following it while InkFlow is open."
-                               Style="{StaticResource SectionHint}" />
-                    <Border Style="{StaticResource SegmentTrack}" HorizontalAlignment="Left" Margin="0,14,0,0">
-                      <StackPanel Orientation="Horizontal">
-                        <Button x:Name="ThemeLightBtn" Style="{StaticResource SegmentButton}" Tag="Light" AutomationProperties.Name="Light"
-                                Click="Theme_Click" ToolTip="Light theme">
-                          <StackPanel Orientation="Horizontal">
-                            <ui:Icon Data="{StaticResource IcoSun}" Width="15" Height="15" Margin="0,0,7,0" />
-                            <TextBlock Text="Light" VerticalAlignment="Center" />
-                          </StackPanel>
-                        </Button>
-                        <Button x:Name="ThemeDarkBtn" Style="{StaticResource SegmentButton}" Tag="Dark" AutomationProperties.Name="Dark"
-                                Click="Theme_Click" ToolTip="Dark theme">
-                          <StackPanel Orientation="Horizontal">
-                            <ui:Icon Data="{StaticResource IcoMoon}" Width="15" Height="15" Margin="0,0,7,0" />
-                            <TextBlock Text="Dark" VerticalAlignment="Center" />
-                          </StackPanel>
-                        </Button>
-                        <Button x:Name="ThemeSystemBtn" Style="{StaticResource SegmentButton}" Tag="System" AutomationProperties.Name="System"
-                                Click="Theme_Click" ToolTip="Follow the Windows theme">
-                          <StackPanel Orientation="Horizontal">
-                            <ui:Icon Data="{StaticResource IcoMonitor}" Width="15" Height="15" Margin="0,0,7,0" />
-                            <TextBlock Text="System" VerticalAlignment="Center" />
-                          </StackPanel>
-                        </Button>
-                      </StackPanel>
-                    </Border>
-                  </StackPanel>
-                </Border>
+                  </Button>
+                </Grid>
+              </Border>
+            </Grid>
 
-                <!-- Editor -->
-                <Border Style="{StaticResource SectionCard}">
-                  <StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                      <ui:Icon Data="{StaticResource IcoPenTool}" Width="18" Height="18"
-                               TextElement.Foreground="{DynamicResource AccentBrush}" Margin="0,1,9,0" />
-                      <TextBlock Text="Pen and paper" Style="{StaticResource SectionTitle}" />
-                    </StackPanel>
-                    <TextBlock Text="These defaults are applied when InkFlow starts, when you switch brushes, and to the pen you are holding right now."
-                               Style="{StaticResource SectionHint}" />
+            <ScrollViewer Grid.Row="1" Grid.ColumnSpan="2" VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+              <Border Width="{Binding ActualWidth, ElementName=SettingsColumn}" MaxWidth="924"
+                      HorizontalAlignment="Center" Padding="32,4,32,32">
+                <StackPanel>
 
-                    <Grid Margin="0,16,0,0">
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                      </Grid.ColumnDefinitions>
-                      <TextBlock Text="Default tool" Style="{StaticResource FieldLabel}" />
-                      <ComboBox x:Name="DefaultBrushCombo" Grid.Column="1" MinWidth="200"
-                                HorizontalAlignment="Left" SelectionChanged="DefaultBrushCombo_SelectionChanged"
-                                ToolTip="Brush selected on launch" />
-                    </Grid>
-
-                    <Grid Margin="0,14,0,0">
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                      </Grid.ColumnDefinitions>
-                      <TextBlock Text="Pen colour" Style="{StaticResource FieldLabel}" VerticalAlignment="Top"
-                                 Margin="0,6,0,0" />
-                      <StackPanel x:Name="PenColorPanel" Grid.Column="1" Orientation="Horizontal" />
-                    </Grid>
-
-                    <Grid Margin="0,12,0,0">
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                      </Grid.ColumnDefinitions>
-                      <TextBlock Text="Pen thickness" Style="{StaticResource FieldLabel}" />
-                      <StackPanel Grid.Column="1" Orientation="Horizontal">
-                        <Slider x:Name="PenThicknessSlider" MinWidth="190" Minimum="1" Maximum="24"
-                                ValueChanged="PenThicknessSlider_ValueChanged" ToolTip="Default pen width" />
-                        <TextBlock x:Name="PenThicknessLabel" Text="3" MinWidth="46" VerticalAlignment="Center"
-                                   Margin="10,0,0,0" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" />
-                      </StackPanel>
-                    </Grid>
-
-                    <Grid Margin="0,14,0,0">
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                      </Grid.ColumnDefinitions>
-                      <TextBlock Text="Highlighter colour" Style="{StaticResource FieldLabel}" VerticalAlignment="Top"
-                                 Margin="0,6,0,0" />
-                      <StackPanel x:Name="HighlighterColorPanel" Grid.Column="1" Orientation="Horizontal" />
-                    </Grid>
-
-                    <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,16,0,12" />
-
-                    <Grid>
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                      </Grid.ColumnDefinitions>
-                      <TextBlock Text="New page template" Style="{StaticResource FieldLabel}" />
-                      <ComboBox x:Name="DefaultTemplateCombo" Grid.Column="1" MinWidth="200"
-                                HorizontalAlignment="Left" SelectionChanged="DefaultTemplateCombo_SelectionChanged"
-                                ToolTip="Template used by new pages and notebooks" />
-                    </Grid>
-
-                    <Grid Margin="0,12,0,0">
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                      </Grid.ColumnDefinitions>
-                      <TextBlock Text="New page size" Style="{StaticResource FieldLabel}" />
-                      <ComboBox x:Name="DefaultPageSizeCombo" Grid.Column="1" MinWidth="200"
-                                HorizontalAlignment="Left" SelectionChanged="DefaultPageSizeCombo_SelectionChanged"
-                                ToolTip="Paper size for new pages" />
-                    </Grid>
-                  </StackPanel>
-                </Border>
-
-                <!-- Notebooks -->
-                <Border Style="{StaticResource SectionCard}">
-                  <StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                      <ui:Icon Data="{StaticResource IcoFolder}" Width="18" Height="18"
-                               TextElement.Foreground="{DynamicResource AccentBrush}" Margin="0,1,9,0" />
-                      <TextBlock Text="Notebooks" Style="{StaticResource SectionTitle}" />
-                    </StackPanel>
-                    <TextBlock Text="Where new notebooks start and what InkFlow opens on launch."
-                               Style="{StaticResource SectionHint}" />
-
-                    <Grid Margin="0,16,0,0">
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                      </Grid.ColumnDefinitions>
-                      <TextBlock Text="Default folder" Style="{StaticResource FieldLabel}" />
-                      <TextBox x:Name="DefaultFolderBox" Grid.Column="1" MinWidth="260" HorizontalAlignment="Left"
-                               LostKeyboardFocus="DefaultFolderBox_LostKeyboardFocus"
-                               KeyDown="DefaultFolderBox_KeyDown"
-                               ToolTip="Folder path for new notebooks, e.g. School/Math. Leave empty for the top level." />
-                    </Grid>
-                    <TextBlock Text="Use / to nest folders, for example School/Math." Style="{StaticResource SectionHint}"
-                               Margin="0,4,0,0" />
-
-                    <CheckBox x:Name="RestoreLastCheck" Style="{StaticResource ToggleSwitch}"
-                              Content="Open my last notebook when InkFlow starts"
-                              Margin="0,18,0,0" Click="RestoreLastCheck_Click" />
-                    <TextBlock Text="When off, InkFlow opens the library instead."
-                               Style="{StaticResource SectionHint}" Margin="52,4,0,0" />
-                  </StackPanel>
-                </Border>
-
-                <!-- Application -->
-                <Border Style="{StaticResource SectionCard}">
-                  <StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                      <ui:Icon Data="{StaticResource IcoDatabase}" Width="18" Height="18"
-                               TextElement.Foreground="{DynamicResource AccentBrush}" Margin="0,1,9,0" />
-                      <TextBlock Text="Storage and data" Style="{StaticResource SectionTitle}" />
-                    </StackPanel>
-                    <TextBlock Text="Everything is stored locally. Ink is saved as vectors, never flattened into images."
-                               Style="{StaticResource SectionHint}" />
-
-                    <TextBlock Text="Library file" Style="{StaticResource SettingsSectionLabel}" />
-                    <Grid>
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                      </Grid.ColumnDefinitions>
-                      <TextBox x:Name="StoragePathBox" IsReadOnly="True" FontSize="11"
-                               Background="{DynamicResource SurfaceAltBrush}" BorderThickness="1" />
-                      <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Margin="8,0,0,0"
-                              Click="OpenDataFolder_Click" AutomationProperties.Name="Open data folder" ToolTip="Show the InkFlow data folder in Explorer">
-                        <StackPanel Orientation="Horizontal">
-                          <ui:Icon Data="{StaticResource IcoFolder}" Width="14" Height="14" Margin="0,0,6,0" />
-                          <TextBlock Text="Open folder" />
+                  <!-- ═══ Appearance ═══ -->
+                  <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource SettingsIconTile}">
+                          <ui:Icon Data="{StaticResource IcoPalette}" Width="18" Height="18"
+                                   VerticalAlignment="Center" HorizontalAlignment="Center"
+                                   TextElement.Foreground="{DynamicResource AccentBrush}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
+                          <TextBlock Text="Appearance" Style="{StaticResource SectionTitle}" />
+                          <TextBlock Text="Choose a theme. System follows the Windows app theme and keeps following it while InkFlow is open."
+                                     Style="{StaticResource SectionHint}" Margin="0,2,0,0" />
                         </StackPanel>
-                      </Button>
-                    </Grid>
+                      </Grid>
 
-                    <TextBlock x:Name="StatsText" Text="" FontSize="11.5"
-                               Foreground="{DynamicResource TextMutedBrush}" Margin="0,10,0,0" />
-
-                    <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
-                      <Button Style="{StaticResource SecondaryButton}" Click="Backup_Click" AutomationProperties.Name="Back up library"
-                              ToolTip="Save a consistent copy of the notebook database">
-                        <StackPanel Orientation="Horizontal">
-                          <ui:Icon Data="{StaticResource IcoDownload}" Width="14" Height="14" Margin="0,0,6,0" />
-                          <TextBlock Text="Back up library" />
-                        </StackPanel>
-                      </Button>
-                      <Button x:Name="SettingsEmptyTrashButton" Style="{StaticResource DangerButton}" Margin="8,0,0,0" Click="EmptyTrash_Click" AutomationProperties.Name="Empty trash (settings)"
-                              ToolTip="Permanently delete all trashed notebooks">
-                        <StackPanel Orientation="Horizontal">
-                          <ui:Icon Data="{StaticResource IcoTrash}" Width="14" Height="14" Margin="0,0,6,0" />
-                          <TextBlock Text="Empty trash" />
-                        </StackPanel>
-                      </Button>
+                      <Grid Margin="0,18,0,0">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="180" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Theme" Style="{StaticResource FieldLabel}" />
+                        <Border Grid.Column="1" Style="{StaticResource SegmentTrack}" HorizontalAlignment="Left">
+                          <StackPanel Orientation="Horizontal">
+                            <Button x:Name="ThemeLightBtn" Style="{StaticResource SegmentButton}" Tag="Light"
+                                    Width="106" AutomationProperties.Name="Light" Click="Theme_Click" ToolTip="Light theme">
+                              <StackPanel Orientation="Horizontal">
+                                <ui:Icon Data="{StaticResource IcoSun}" Width="15" Height="15"
+                                         VerticalAlignment="Center" Margin="0,0,7,0" />
+                                <TextBlock Text="Light" VerticalAlignment="Center" />
+                              </StackPanel>
+                            </Button>
+                            <Button x:Name="ThemeDarkBtn" Style="{StaticResource SegmentButton}" Tag="Dark"
+                                    Width="106" AutomationProperties.Name="Dark" Click="Theme_Click" ToolTip="Dark theme">
+                              <StackPanel Orientation="Horizontal">
+                                <ui:Icon Data="{StaticResource IcoMoon}" Width="15" Height="15"
+                                         VerticalAlignment="Center" Margin="0,0,7,0" />
+                                <TextBlock Text="Dark" VerticalAlignment="Center" />
+                              </StackPanel>
+                            </Button>
+                            <Button x:Name="ThemeSystemBtn" Style="{StaticResource SegmentButton}" Tag="System"
+                                    Width="106" AutomationProperties.Name="System" Click="Theme_Click"
+                                    ToolTip="Follow the Windows theme">
+                              <StackPanel Orientation="Horizontal">
+                                <ui:Icon Data="{StaticResource IcoMonitor}" Width="15" Height="15"
+                                         VerticalAlignment="Center" Margin="0,0,7,0" />
+                                <TextBlock Text="System" VerticalAlignment="Center" />
+                              </StackPanel>
+                            </Button>
+                          </StackPanel>
+                        </Border>
+                      </Grid>
                     </StackPanel>
-                  </StackPanel>
-                </Border>
+                  </Border>
 
-                <!-- About -->
-                <Border Style="{StaticResource SectionCard}">
-                  <StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                      <ui:Icon Data="{StaticResource IcoInfo}" Width="18" Height="18"
-                               TextElement.Foreground="{DynamicResource AccentBrush}" Margin="0,1,9,0" />
-                      <TextBlock Text="About InkFlow" Style="{StaticResource SectionTitle}" />
+                  <!-- ═══ Pen and paper ═══ -->
+                  <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource SettingsIconTile}">
+                          <ui:Icon Data="{StaticResource IcoPenTool}" Width="18" Height="18"
+                                   VerticalAlignment="Center" HorizontalAlignment="Center"
+                                   TextElement.Foreground="{DynamicResource AccentBrush}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
+                          <TextBlock Text="Pen and paper" Style="{StaticResource SectionTitle}" />
+                          <TextBlock Text="These defaults are applied when InkFlow starts, when you switch brushes, and to the pen you are holding right now."
+                                     Style="{StaticResource SectionHint}" Margin="0,2,0,0" />
+                        </StackPanel>
+                      </Grid>
+
+                      <!-- One shared two-column grid keeps every label and control aligned -->
+                      <Grid Margin="0,18,0,0">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="180" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                          <RowDefinition Height="Auto" />
+                          <RowDefinition Height="Auto" />
+                          <RowDefinition Height="Auto" />
+                          <RowDefinition Height="Auto" />
+                          <RowDefinition Height="Auto" />
+                          <RowDefinition Height="Auto" />
+                          <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Default tool -->
+                        <TextBlock Grid.Row="0" Text="Default tool" Style="{StaticResource FieldLabel}"
+                                   Margin="0,0,0,12" />
+                        <ComboBox x:Name="DefaultBrushCombo" Grid.Row="0" Grid.Column="1" Width="240" Height="36"
+                                  HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,0,12"
+                                  SelectionChanged="DefaultBrushCombo_SelectionChanged" ToolTip="Brush selected on launch" />
+
+                        <!-- Pen colour -->
+                        <TextBlock Grid.Row="1" Text="Pen colour" Style="{StaticResource FieldLabel}"
+                                   Margin="0,0,0,12" />
+                        <StackPanel x:Name="PenColorPanel" Grid.Row="1" Grid.Column="1" Orientation="Horizontal"
+                                    VerticalAlignment="Center" Margin="0,0,0,12" />
+
+                        <!-- Pen thickness -->
+                        <TextBlock Grid.Row="2" Text="Pen thickness" Style="{StaticResource FieldLabel}"
+                                   Margin="0,0,0,12" />
+                        <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                                    Margin="0,0,0,12">
+                          <Slider x:Name="PenThicknessSlider" Width="190" Minimum="1" Maximum="24"
+                                  ValueChanged="PenThicknessSlider_ValueChanged" ToolTip="Default pen width" />
+                          <TextBlock x:Name="PenThicknessLabel" Text="3" MinWidth="28" Margin="12,0,0,0"
+                                     VerticalAlignment="Center" TextAlignment="Right" FontSize="12.5" FontWeight="SemiBold"
+                                     Foreground="{DynamicResource TextBrush}" />
+                          <TextBlock Text="px" FontSize="11.5" Margin="4,0,0,0" VerticalAlignment="Center"
+                                     Foreground="{DynamicResource TextMutedBrush}" />
+                        </StackPanel>
+
+                        <!-- Highlighter colour -->
+                        <TextBlock Grid.Row="3" Text="Highlighter colour" Style="{StaticResource FieldLabel}"
+                                   Margin="0,0,0,12" />
+                        <StackPanel x:Name="HighlighterColorPanel" Grid.Row="3" Grid.Column="1" Orientation="Horizontal"
+                                    VerticalAlignment="Center" Margin="0,0,0,12" />
+
+                        <!-- Divider between pen defaults and page defaults -->
+                        <Border Grid.Row="4" Grid.ColumnSpan="2" Height="1"
+                                Background="{DynamicResource BorderBrush}" Margin="0,4,0,16" />
+
+                        <!-- New page template -->
+                        <TextBlock Grid.Row="5" Text="New page template" Style="{StaticResource FieldLabel}"
+                                   Margin="0,0,0,12" />
+                        <ComboBox x:Name="DefaultTemplateCombo" Grid.Row="5" Grid.Column="1" Width="240" Height="36"
+                                  HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,0,12"
+                                  SelectionChanged="DefaultTemplateCombo_SelectionChanged"
+                                  ToolTip="Template used by new pages and notebooks" />
+
+                        <!-- New page size -->
+                        <TextBlock Grid.Row="6" Text="New page size" Style="{StaticResource FieldLabel}" />
+                        <ComboBox x:Name="DefaultPageSizeCombo" Grid.Row="6" Grid.Column="1" Width="240" Height="36"
+                                  HorizontalAlignment="Left" VerticalAlignment="Center"
+                                  SelectionChanged="DefaultPageSizeCombo_SelectionChanged"
+                                  ToolTip="Paper size for new pages" />
+                      </Grid>
                     </StackPanel>
+                  </Border>
 
-                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
-                      <ui:Logo Width="46" Height="46" Click="Logo_Click"
-                               ToolTip="Go to library (Ctrl+L)" AutomationProperties.Name="Go to library" />
-                      <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                        <ui:Wordmark FontSize="17" Tracking="0.6" />
-                        <TextBlock x:Name="VersionText" Text="Version 0.2.0" FontSize="11"
+                  <!-- ═══ Notebooks ═══ -->
+                  <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource SettingsIconTile}">
+                          <ui:Icon Data="{StaticResource IcoFolder}" Width="18" Height="18"
+                                   VerticalAlignment="Center" HorizontalAlignment="Center"
+                                   TextElement.Foreground="{DynamicResource AccentBrush}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
+                          <TextBlock Text="Notebooks" Style="{StaticResource SectionTitle}" />
+                          <TextBlock Text="Where new notebooks start and what InkFlow opens on launch."
+                                     Style="{StaticResource SectionHint}" Margin="0,2,0,0" />
+                        </StackPanel>
+                      </Grid>
+
+                      <Grid Margin="0,18,0,0">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="180" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                          <RowDefinition Height="Auto" />
+                          <RowDefinition Height="Auto" />
+                          <RowDefinition Height="Auto" />
+                          <RowDefinition Height="Auto" />
+                          <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Default folder -->
+                        <TextBlock Grid.Row="0" Text="Default folder" Style="{StaticResource FieldLabel}" />
+                        <Grid Grid.Row="0" Grid.Column="1" Width="280" HorizontalAlignment="Left">
+                          <TextBox x:Name="DefaultFolderBox" Height="36" Padding="12,0" Text="" VerticalContentAlignment="Center"
+                                   LostKeyboardFocus="DefaultFolderBox_LostKeyboardFocus"
+                                   KeyDown="DefaultFolderBox_KeyDown"
+                                   ToolTip="Folder path for new notebooks, e.g. School/Math. Leave empty for the top level." />
+                          <TextBlock Text="e.g. School/Math" FontSize="12.5" Margin="13,0,0,0"
+                                     VerticalAlignment="Center" IsHitTestVisible="False"
+                                     Foreground="{DynamicResource TextMutedBrush}">
+                            <TextBlock.Style>
+                              <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                  <DataTrigger Binding="{Binding Text, ElementName=DefaultFolderBox}" Value="">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                  </DataTrigger>
+                                </Style.Triggers>
+                              </Style>
+                            </TextBlock.Style>
+                          </TextBlock>
+                        </Grid>
+                        <TextBlock Grid.Row="1" Grid.Column="1"
+                                   Text="Use / to nest folders, for example School/Math. Leave empty for the top level."
+                                   Style="{StaticResource SectionHint}" Margin="0,6,0,16" />
+
+                        <Border Grid.Row="2" Grid.ColumnSpan="2" Height="1"
+                                Background="{DynamicResource BorderBrush}" Margin="0,0,0,16" />
+
+                        <!-- Launch behaviour -->
+                        <TextBlock Grid.Row="3" Text="On launch" Style="{StaticResource FieldLabel}" />
+                        <CheckBox x:Name="RestoreLastCheck" Grid.Row="3" Grid.Column="1" Style="{StaticResource ToggleSwitch}"
+                                  Content="Open my last notebook when InkFlow starts"
+                                  Click="RestoreLastCheck_Click" />
+                        <TextBlock Grid.Row="4" Grid.Column="1" Text="When off, InkFlow opens the library instead."
+                                   Style="{StaticResource SectionHint}" Margin="52,5,0,0" />
+                      </Grid>
+                    </StackPanel>
+                  </Border>
+
+                  <!-- ═══ Storage and data ═══ -->
+                  <Border Style="{StaticResource SectionCard}">
+                    <StackPanel>
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource SettingsIconTile}">
+                          <ui:Icon Data="{StaticResource IcoDatabase}" Width="18" Height="18"
+                                   VerticalAlignment="Center" HorizontalAlignment="Center"
+                                   TextElement.Foreground="{DynamicResource AccentBrush}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="13,0,0,0" VerticalAlignment="Center">
+                          <TextBlock Text="Storage and data" Style="{StaticResource SectionTitle}" />
+                          <TextBlock Text="Everything is stored locally. Ink is saved as vectors, never flattened into images."
+                                     Style="{StaticResource SectionHint}" Margin="0,2,0,0" />
+                        </StackPanel>
+                      </Grid>
+
+                      <Grid Margin="0,18,0,0">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="180" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                          <RowDefinition Height="Auto" />
+                          <RowDefinition Height="Auto" />
+                          <RowDefinition Height="Auto" />
+                          <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Library file -->
+                        <TextBlock Grid.Row="0" Text="Library file" Style="{StaticResource FieldLabel}" />
+                        <Grid Grid.Row="0" Grid.Column="1">
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                          </Grid.ColumnDefinitions>
+                          <TextBox x:Name="StoragePathBox" IsReadOnly="True" Height="36" Padding="12,0"
+                                   VerticalContentAlignment="Center" FontSize="12"
+                                   Background="{DynamicResource SurfaceAltBrush}" BorderThickness="1" />
+                          <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Height="36" Padding="14,0"
+                                  Margin="10,0,0,0" Click="OpenDataFolder_Click"
+                                  AutomationProperties.Name="Open data folder"
+                                  ToolTip="Show the InkFlow data folder in Explorer">
+                            <StackPanel Orientation="Horizontal">
+                              <ui:Icon Data="{StaticResource IcoFolder}" Width="14" Height="14"
+                                       VerticalAlignment="Center" Margin="0,0,7,0" />
+                              <TextBlock Text="Open folder" VerticalAlignment="Center" />
+                            </StackPanel>
+                          </Button>
+                        </Grid>
+
+                        <TextBlock x:Name="StatsText" Grid.Row="1" Grid.Column="1" Text="" FontSize="11.5"
+                                   Foreground="{DynamicResource TextMutedBrush}" Margin="0,8,0,0" />
+
+                        <Border Grid.Row="2" Grid.ColumnSpan="2" Height="1"
+                                Background="{DynamicResource BorderBrush}" Margin="0,16,0,16" />
+
+                        <!-- Maintenance -->
+                        <TextBlock Grid.Row="3" Text="Maintenance" Style="{StaticResource FieldLabel}" />
+                        <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal">
+                          <Button Style="{StaticResource SecondaryButton}" Height="36" Padding="14,0" Click="Backup_Click"
+                                  AutomationProperties.Name="Back up library"
+                                  ToolTip="Save a consistent copy of the notebook database">
+                            <StackPanel Orientation="Horizontal">
+                              <ui:Icon Data="{StaticResource IcoDownload}" Width="14" Height="14"
+                                       VerticalAlignment="Center" Margin="0,0,7,0" />
+                              <TextBlock Text="Back up library" VerticalAlignment="Center" />
+                            </StackPanel>
+                          </Button>
+                          <Button x:Name="SettingsEmptyTrashButton" Style="{StaticResource DangerButton}" Height="36"
+                                  Padding="14,0" Margin="10,0,0,0" Click="EmptyTrash_Click"
+                                  AutomationProperties.Name="Empty trash (settings)"
+                                  ToolTip="Permanently delete all trashed notebooks">
+                            <StackPanel Orientation="Horizontal">
+                              <ui:Icon Data="{StaticResource IcoTrash}" Width="14" Height="14"
+                                       VerticalAlignment="Center" Margin="0,0,7,0" />
+                              <TextBlock Text="Empty trash" VerticalAlignment="Center" />
+                            </StackPanel>
+                          </Button>
+                        </StackPanel>
+                      </Grid>
+                    </StackPanel>
+                  </Border>
+
+                  <!-- ═══ About ═══ -->
+                  <Border Style="{StaticResource SectionCard}" Margin="0">
+                    <StackPanel>
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Style="{StaticResource SettingsIconTile}">
+                          <ui:Icon Data="{StaticResource IcoInfo}" Width="18" Height="18"
+                                   VerticalAlignment="Center" HorizontalAlignment="Center"
+                                   TextElement.Foreground="{DynamicResource AccentBrush}" />
+                        </Border>
+                        <TextBlock Grid.Column="1" Text="About InkFlow" Style="{StaticResource SectionTitle}"
+                                   Margin="13,0,0,0" VerticalAlignment="Center" />
+                      </Grid>
+
+                      <!-- Brand block -->
+                      <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="14"
+                              Padding="16,14" Margin="0,18,0,0">
+                        <StackPanel Orientation="Horizontal">
+                          <ui:Logo Width="46" Height="46" Click="Logo_Click"
+                                   ToolTip="Go to library (Ctrl+L)" AutomationProperties.Name="Go to library" />
+                          <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                            <ui:Wordmark FontSize="18" Tracking="0.6" Foreground="{DynamicResource TextBrush}" />
+                            <TextBlock x:Name="VersionText" Text="Version 0.2.0" FontSize="11.5"
+                                       Foreground="{DynamicResource TextMutedBrush}" Margin="0,2,0,0" />
+                          </StackPanel>
+                        </StackPanel>
+                      </Border>
+
+                      <TextBlock Text="A local-first handwriting notebook for Windows tablets. Pressure-sensitive ink, real paper templates, folders, favorites and Trash — no account, no cloud, no subscription."
+                                 Style="{StaticResource SectionHint}" FontSize="12" LineHeight="18" Margin="0,14,0,0" />
+
+                      <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,18,0,16" />
+
+                      <!-- Keyboard shortcuts -->
+                      <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                        <ui:Icon Data="{StaticResource IcoKeyboard}" Width="15" Height="15" VerticalAlignment="Center"
+                                 TextElement.Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,8,0" />
+                        <TextBlock Text="Keyboard shortcuts" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center"
                                    Foreground="{DynamicResource TextMutedBrush}" />
                       </StackPanel>
+
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="190" />
+                          <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                          <RowDefinition Height="Auto" />
+                          <RowDefinition Height="Auto" />
+                          <RowDefinition Height="Auto" />
+                          <RowDefinition Height="Auto" />
+                          <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="Pen / Eraser" FontSize="12" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextBrush}" Margin="0,0,12,8" />
+                        <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                                    Margin="0,0,0,8">
+                          <Border Style="{StaticResource KeyCap}"><TextBlock Text="P" FontSize="11" FontWeight="SemiBold" /></Border>
+                          <TextBlock Text="/" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+                                     VerticalAlignment="Center" Margin="2,0,5,0" />
+                          <Border Style="{StaticResource KeyCap}"><TextBlock Text="E" FontSize="11" FontWeight="SemiBold" /></Border>
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="1" Text="Undo / Redo" FontSize="12" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextBrush}" Margin="0,0,12,8" />
+                        <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                                    Margin="0,0,0,8">
+                          <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl+Z" FontSize="11" FontWeight="SemiBold" /></Border>
+                          <TextBlock Text="/" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+                                     VerticalAlignment="Center" Margin="2,0,5,0" />
+                          <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl+Y" FontSize="11" FontWeight="SemiBold" /></Border>
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="2" Text="New notebook / New page" FontSize="12" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextBrush}" Margin="0,0,12,8" />
+                        <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                                    Margin="0,0,0,8">
+                          <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl+O" FontSize="11" FontWeight="SemiBold" /></Border>
+                          <TextBlock Text="/" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+                                     VerticalAlignment="Center" Margin="2,0,5,0" />
+                          <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl+N" FontSize="11" FontWeight="SemiBold" /></Border>
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="3" Text="Zoom in / out / Fit / 100%" FontSize="12" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextBrush}" Margin="0,0,12,8" />
+                        <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center"
+                                    Margin="0,0,0,8">
+                          <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl++" FontSize="11" FontWeight="SemiBold" /></Border>
+                          <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl+−" FontSize="11" FontWeight="SemiBold" /></Border>
+                          <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl+0" FontSize="11" FontWeight="SemiBold" /></Border>
+                          <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl+1" FontSize="11" FontWeight="SemiBold" /></Border>
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="4" Text="Library / Search / Full screen" FontSize="12" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextBrush}" />
+                        <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                          <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl+L" FontSize="11" FontWeight="SemiBold" /></Border>
+                          <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl+F" FontSize="11" FontWeight="SemiBold" /></Border>
+                          <Border Style="{StaticResource KeyCap}"><TextBlock Text="F11" FontSize="11" FontWeight="SemiBold" /></Border>
+                        </StackPanel>
+                      </Grid>
                     </StackPanel>
+                  </Border>
 
-                    <TextBlock Text="A local-first handwriting notebook for Windows tablets. Pressure-sensitive ink, real paper templates, folders, favorites and Trash — no account, no cloud, no subscription."
-                               Style="{StaticResource SectionHint}" Margin="0,12,0,0" />
-
-                    <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,16,0,12" />
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                      <ui:Icon Data="{StaticResource IcoKeyboard}" Width="15" Height="15"
-                               TextElement.Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,7,0" />
-                      <TextBlock Text="Keyboard shortcuts" Style="{StaticResource SettingsSectionLabel}" Margin="0" VerticalAlignment="Center" />
-                    </StackPanel>
-
-                    <Grid>
-                      <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" MinWidth="200" />
-                        <ColumnDefinition Width="*" />
-                      </Grid.ColumnDefinitions>
-                      <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                      </Grid.RowDefinitions>
-
-                      <TextBlock Grid.Row="0" Text="Pen / Eraser" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,5,16,5" />
-                      <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Margin="0,3">
-                        <Border Style="{StaticResource KeyCap}"><TextBlock Text="P" FontSize="11" FontWeight="SemiBold" /></Border>
-                        <TextBlock Text="/" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="1,0,5,0" />
-                        <Border Style="{StaticResource KeyCap}"><TextBlock Text="E" FontSize="11" FontWeight="SemiBold" /></Border>
-                      </StackPanel>
-
-                      <TextBlock Grid.Row="1" Text="Undo / Redo" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,5,16,5" />
-                      <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Margin="0,3">
-                        <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl+Z" FontSize="11" FontWeight="SemiBold" /></Border>
-                        <TextBlock Text="/" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="1,0,5,0" />
-                        <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl+Y" FontSize="11" FontWeight="SemiBold" /></Border>
-                      </StackPanel>
-
-                      <TextBlock Grid.Row="2" Text="New notebook / New page" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,5,16,5" />
-                      <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Margin="0,3">
-                        <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl+O" FontSize="11" FontWeight="SemiBold" /></Border>
-                        <TextBlock Text="/" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="1,0,5,0" />
-                        <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl+N" FontSize="11" FontWeight="SemiBold" /></Border>
-                      </StackPanel>
-
-                      <TextBlock Grid.Row="3" Text="Zoom in / out / Fit / 100%" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,5,16,5" />
-                      <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Margin="0,3">
-                        <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl++" FontSize="11" FontWeight="SemiBold" /></Border>
-                        <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl+−" FontSize="11" FontWeight="SemiBold" /></Border>
-                        <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl+0" FontSize="11" FontWeight="SemiBold" /></Border>
-                        <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl+1" FontSize="11" FontWeight="SemiBold" /></Border>
-                      </StackPanel>
-
-                      <TextBlock Grid.Row="4" Text="Library / Search / Full screen" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,5,16,5" />
-                      <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Margin="0,3">
-                        <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl+L" FontSize="11" FontWeight="SemiBold" /></Border>
-                        <Border Style="{StaticResource KeyCap}"><TextBlock Text="Ctrl+F" FontSize="11" FontWeight="SemiBold" /></Border>
-                        <Border Style="{StaticResource KeyCap}"><TextBlock Text="F11" FontSize="11" FontWeight="SemiBold" /></Border>
-                      </StackPanel>
-                    </Grid>
-                  </StackPanel>
-                </Border>
-
-              </StackPanel>
+                </StackPanel>
+              </Border>
             </ScrollViewer>
           </Grid>
         </Grid>
