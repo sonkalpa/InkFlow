@@ -2,51 +2,73 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
   <!--
-    Icon geometries: Lucide (https://lucide.dev), ISC licence.
-    Stored as 24×24 path data and rendered by Controls/Icon.cs. These are plain
-    vector geometries — no icon font, emoji or Unicode character is involved, so
-    they cannot degrade into "tofu" rectangles on any Windows machine.
+    Icon geometries: Lucide (https://lucide.dev, fetched from unpkg.com/lucide-static),
+    ISC licence. Stored as 24×24 path data and rendered by Controls/Icon.cs.
+    All subpaths are normalised so leading moves are absolute (M) and all SVG
+    primitives are converted to path syntax compatible with WPF Geometry.Parse.
+    No icon font, emoji or Unicode glyph is involved, so icons stay razor-sharp
+    at any DPI on every Windows machine.
   -->
 
   <!-- Library navigation -->
-  <Geometry x:Key="IcoBook">M4,19.5 A2.5,2.5 0 0 1 6.5,17 L20,17 L20,22 L6.5,22 A2.5,2.5 0 0 1 4,19.5 Z M4,19.5 L4,4.5 A2.5,2.5 0 0 1 6.5,2 L20,2 L20,17</Geometry>
-  <Geometry x:Key="IcoClock">M20,12 A8,8 0 1 0 4,12 A8,8 0 1 0 20,12 M12,6 L12,12 L16,14</Geometry>
-  <Geometry x:Key="IcoStar">M12,2 L15.09,8.26 L22,9.27 L17,14.14 L18.18,21.02 L12,17.77 L5.82,21.02 L7,14.14 L2,9.27 L8.91,8.26 Z</Geometry>
-  <Geometry x:Key="IcoFolder">M20,20 A2,2 0 0 0 22,18 L22,8 A2,2 0 0 0 20,6 L12.1,6 A2,2 0 0 1 10.41,5.1 L9.6,3.9 A2,2 0 0 0 7.93,3 L4,3 A2,2 0 0 0 2,5 L2,18 A2,2 0 0 0 4,20 Z</Geometry>
-  <Geometry x:Key="IcoFolderPlus">M20,20 A2,2 0 0 0 22,18 L22,8 A2,2 0 0 0 20,6 L12.1,6 A2,2 0 0 1 10.41,5.1 L9.6,3.9 A2,2 0 0 0 7.93,3 L4,3 A2,2 0 0 0 2,5 L2,18 A2,2 0 0 0 4,20 Z M12,10 L12,16 M9,13 L15,13</Geometry>
-  <Geometry x:Key="IcoTrash">M3,6 L21,6 M19,6 L19,20 A2,2 0 0 1 17,22 L7,22 A2,2 0 0 1 5,20 L5,6 M8,6 L8,4 A2,2 0 0 1 10,2 L14,2 A2,2 0 0 1 16,4 L16,6 M10,11 L10,17 M14,11 L14,17</Geometry>
-  <Geometry x:Key="IcoSettings">M21,4 L14,4 M10,4 L3,4 M21,12 L12,12 M8,12 L3,12 M21,20 L16,20 M12,20 L3,20 M14,2 L14,6 M8,10 L8,14 M16,18 L16,22</Geometry>
-  <Geometry x:Key="IcoSearch">M19,11 A8,8 0 1 0 3,11 A8,8 0 1 0 19,11 M21,21 L16.65,16.65</Geometry>
-  <Geometry x:Key="IcoPlus">M5,12 L19,12 M12,5 L12,19</Geometry>
-  <Geometry x:Key="IcoChevronLeft">M15,18 L9,12 L15,6</Geometry>
-  <Geometry x:Key="IcoChevronRight">M9,18 L15,12 L9,6</Geometry>
-  <Geometry x:Key="IcoChevronUp">M18,15 L12,9 L6,15</Geometry>
-  <Geometry x:Key="IcoChevronDown">M6,9 L12,15 L18,9</Geometry>
-  <Geometry x:Key="IcoMore">M5,12 L5.01,12 M12,12 L12.01,12 M19,12 L19.01,12</Geometry>
-  <Geometry x:Key="IcoCheck">M20,6 L9,17 L4,12</Geometry>
+  <Geometry x:Key="IcoBook">M12 5v16 M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z</Geometry>
+  <Geometry x:Key="IcoNotebook">M2 6h4 M2 10h4 M2 14h4 M2 18h4 M6,2 L18,2 A2,2 0 0 1 20,4 L20,20 A2,2 0 0 1 18,22 L6,22 A2,2 0 0 1 4,20 L4,4 A2,2 0 0 1 6,2 Z M9.5 8h5 M9.5 12H16 M9.5 16H14</Geometry>
+  <Geometry x:Key="IcoClock">M2,12 A10,10 0 1 0 22,12 A10,10 0 1 0 2,12 Z M12 6v6l4 2</Geometry>
+  <Geometry x:Key="IcoStar">M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z</Geometry>
+  <Geometry x:Key="IcoFolder">M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z</Geometry>
+  <Geometry x:Key="IcoFolderPlus">M12 10v6 M9 13h6 M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z</Geometry>
+  <Geometry x:Key="IcoFolderOpen">M6,14 l1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2</Geometry>
+  <Geometry x:Key="IcoTrash">M10 11v6 M14 11v6 M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6 M3 6h18 M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2</Geometry>
+  <Geometry x:Key="IcoSettings">M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915 M9,12 A3,3 0 1 0 15,12 A3,3 0 1 0 9,12 Z</Geometry>
+  <Geometry x:Key="IcoSliders">M10 5H3 M12 19H3 M14 3v4 M16 17v4 M21 12h-9 M21 19h-5 M21 5h-7 M8 10v4 M8 12H3</Geometry>
+  <Geometry x:Key="IcoSearch">M21,21 l-4.34-4.34 M3,11 A8,8 0 1 0 19,11 A8,8 0 1 0 3,11 Z</Geometry>
+  <Geometry x:Key="IcoPlus">M5 12h14 M12 5v14</Geometry>
+  <Geometry x:Key="IcoMinus">M5 12h14</Geometry>
+  <Geometry x:Key="IcoClose">M18 6 6 18 M6,6 l12 12</Geometry>
+  <Geometry x:Key="IcoChevronLeft">M15,18 l-6-6 6-6</Geometry>
+  <Geometry x:Key="IcoChevronRight">M9,18 l6-6-6-6</Geometry>
+  <Geometry x:Key="IcoChevronUp">M18,15 l-6-6-6 6</Geometry>
+  <Geometry x:Key="IcoChevronDown">M6,9 l6 6 6-6</Geometry>
+  <Geometry x:Key="IcoMore">M11,12 A1,1 0 1 0 13,12 A1,1 0 1 0 11,12 Z M18,12 A1,1 0 1 0 20,12 A1,1 0 1 0 18,12 Z M4,12 A1,1 0 1 0 6,12 A1,1 0 1 0 4,12 Z</Geometry>
+  <Geometry x:Key="IcoCheck">M20 6 9 17l-5-5</Geometry>
 
   <!-- Editor tools -->
-  <Geometry x:Key="IcoPencil">M21.17,6.81 A1,1 0 0 0 17.19,2.83 L3.84,16.17 A2,2 0 0 0 3.34,17 L2.02,21.36 A0.5,0.5 0 0 0 2.64,21.98 L6.99,20.66 A2,2 0 0 0 7.83,20.16 Z M15,5 L19,9</Geometry>
-  <Geometry x:Key="IcoHighlighter">M9,11 L3,17 L3,20 L12,20 L15,17 M22,12 L17.4,16.6 A2,2 0 0 1 14.6,16.6 L9.4,11.4 A2,2 0 0 1 9.4,8.6 L14,4 Z</Geometry>
-  <Geometry x:Key="IcoEraser">M7,21 L2.7,16.7 A2,2 0 0 1 2.7,13.9 L12.3,4.3 A2,2 0 0 1 15.1,4.3 L20.7,9.9 A2,2 0 0 1 20.7,12.7 L13,21 M22,21 L7,21 M5,11 L14,20</Geometry>
-  <Geometry x:Key="IcoUndo">M3,12 A9,9 0 1 0 12,3 A9.75,9.75 0 0 0 5.26,5.74 L3,8 M3,3 L3,8 L8,8</Geometry>
-  <Geometry x:Key="IcoRedo">M21,12 A9,9 0 1 1 12,3 A9.75,9.75 0 0 1 18.74,5.74 L21,8 M21,3 L21,8 L16,8</Geometry>
-  <Geometry x:Key="IcoDroplet">M12,22 A7,7 0 0 0 19,15 C19,10 12,2 12,2 C12,2 5,10 5,15 A7,7 0 0 0 12,22 Z</Geometry>
-  <Geometry x:Key="IcoGrid">M3,3 L10,3 L10,10 L3,10 Z M14,3 L21,3 L21,10 L14,10 Z M14,14 L21,14 L21,21 L14,21 Z M3,14 L10,14 L10,21 L3,21 Z</Geometry>
-  <Geometry x:Key="IcoFileText">M15,2 L6,2 A2,2 0 0 0 4,4 L4,20 A2,2 0 0 0 6,22 L18,22 A2,2 0 0 0 20,20 L20,7 Z M14,2 L14,6 A2,2 0 0 0 16,8 L20,8 M8,13 L16,13 M8,17 L16,17 M8,9 L10,9</Geometry>
+  <Geometry x:Key="IcoPencil">M13 21h8 M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z</Geometry>
+  <Geometry x:Key="IcoPenTool">M18,13 l-.654-4.736a4 4 0 0 0-2.756-3.266l-9.163-2.9a2 2 0 0 0-2.017.493l-.82.819a2 2 0 0 0-.492 2.017l2.9 9.163a4 4 0 0 0 3.266 2.756L13 18 M18.648 12.352a1.205 1.205 0 0 1 1.704 0l1.296 1.296a1.205 1.205 0 0 1 0 1.704l-6.296 6.296a1.205 1.205 0 0 1-1.704 0l-1.296-1.296a1.205 1.205 0 0 1 0-1.704z M3,3 l6.586 6.586 M9,11 A2,2 0 1 0 13,11 A2,2 0 1 0 9,11 Z</Geometry>
+  <Geometry x:Key="IcoHighlighter">M9,11 l-6 6v3h9l3-3 M22,12 l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4</Geometry>
+  <Geometry x:Key="IcoEraser">M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21 M5.082,11.09 l8.828 8.828</Geometry>
+  <Geometry x:Key="IcoBrush">M11,10 l3 3 M6.5 21A3.5 3.5 0 1 0 3 17.5a2.62 2.62 0 0 1-.708 1.792A1 1 0 0 0 3 21z M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031</Geometry>
+  <Geometry x:Key="IcoUndo">M9 14 4 9l5-5 M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11</Geometry>
+  <Geometry x:Key="IcoRedo">M15,14 l5-5-5-5 M20 9H9.5A5.5 5.5 0 0 0 4 14.5 5.5 5.5 0 0 0 9.5 20H13</Geometry>
+  <Geometry x:Key="IcoDroplet">M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7</Geometry>
+  <Geometry x:Key="IcoGrid">M4,3 L9,3 A1,1 0 0 1 10,4 L10,9 A1,1 0 0 1 9,10 L4,10 A1,1 0 0 1 3,9 L3,4 A1,1 0 0 1 4,3 Z M15,3 L20,3 A1,1 0 0 1 21,4 L21,9 A1,1 0 0 1 20,10 L15,10 A1,1 0 0 1 14,9 L14,4 A1,1 0 0 1 15,3 Z M15,14 L20,14 A1,1 0 0 1 21,15 L21,20 A1,1 0 0 1 20,21 L15,21 A1,1 0 0 1 14,20 L14,15 A1,1 0 0 1 15,14 Z M4,14 L9,14 A1,1 0 0 1 10,15 L10,20 A1,1 0 0 1 9,21 L4,21 A1,1 0 0 1 3,20 L3,15 A1,1 0 0 1 4,14 Z</Geometry>
+  <Geometry x:Key="IcoFileText">M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z M14 2v5a1 1 0 0 0 1 1h5 M10 9H8 M16 13H8 M16 17H8</Geometry>
+  <Geometry x:Key="IcoFilePlus">M11.35 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v5.35 M14 2v5a1 1 0 0 0 1 1h5 M14 19h6 M17 16v6</Geometry>
 
-  <!-- Settings + data -->
-  <Geometry x:Key="IcoSun">M17,12 A5,5 0 1 0 7,12 A5,5 0 1 0 17,12 M12,2 L12,4 M12,20 L12,22 M4.22,4.22 L5.64,5.64 M18.36,18.36 L19.78,19.78 M2,12 L4,12 M20,12 L22,12 M4.22,19.78 L5.64,18.36 M18.36,5.64 L19.78,4.22</Geometry>
-  <Geometry x:Key="IcoMoon">M12,3 A6,6 0 0 0 21,12 A9,9 0 1 1 12,3 Z</Geometry>
+  <!-- Zoom and view -->
+  <Geometry x:Key="IcoZoomIn">M3,11 A8,8 0 1 0 19,11 A8,8 0 1 0 3,11 Z M21,21 L16.65,16.65 M11,8 L11,14 M8,11 L14,11</Geometry>
+  <Geometry x:Key="IcoZoomOut">M3,11 A8,8 0 1 0 19,11 A8,8 0 1 0 3,11 Z M21,21 L16.65,16.65 M8,11 L14,11</Geometry>
+  <Geometry x:Key="IcoFit">M3 7V5a2 2 0 0 1 2-2h2 M17 3h2a2 2 0 0 1 2 2v2 M21 17v2a2 2 0 0 1-2 2h-2 M7 21H5a2 2 0 0 1-2-2v-2</Geometry>
+  <Geometry x:Key="IcoFitWidth">M18,8 l4 4-4 4 M2 12h20 M6,8 l-4 4 4 4</Geometry>
+  <Geometry x:Key="IcoFullscreen">M15 3h6v6 M21,3 l-7 7 M3,21 l7-7 M9 21H3v-6</Geometry>
+  <Geometry x:Key="IcoMaximize">M8 3H5a2 2 0 0 0-2 2v3 M21 8V5a2 2 0 0 0-2-2h-3 M3 16v3a2 2 0 0 0 2 2h3 M16 21h3a2 2 0 0 0 2-2v-3</Geometry>
+
+  <!-- Settings, diagnostics and data -->
+  <Geometry x:Key="IcoSun">M8,12 A4,4 0 1 0 16,12 A4,4 0 1 0 8,12 Z M12 2v2 M12 20v2 M4.93,4.93 l1.41 1.41 M17.66,17.66 l1.41 1.41 M2 12h2 M20 12h2 M6.34,17.66 l-1.41 1.41 M19.07,4.93 l-1.41 1.41</Geometry>
+  <Geometry x:Key="IcoMoon">M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401</Geometry>
   <Geometry x:Key="IcoMonitor">M4,3 L20,3 A2,2 0 0 1 22,5 L22,15 A2,2 0 0 1 20,17 L4,17 A2,2 0 0 1 2,15 L2,5 A2,2 0 0 1 4,3 Z M8,21 L16,21 M12,17 L12,21</Geometry>
-  <Geometry x:Key="IcoInfo">M22,12 A10,10 0 1 0 2,12 A10,10 0 1 0 22,12 M12,16 L12,12 M12,8 L12.01,8</Geometry>
-  <Geometry x:Key="IcoDatabase">M21,5 C21,6.66 16.97,8 12,8 C7.03,8 3,6.66 3,5 C3,3.34 7.03,2 12,2 C16.97,2 21,3.34 21,5 Z M3,5 L3,19 C3,20.66 7.03,22 12,22 C16.97,22 21,20.66 21,19 L21,5 M3,12 C3,13.66 7.03,15 12,15 C16.97,15 21,13.66 21,12</Geometry>
-  <Geometry x:Key="IcoCopy">M8,8 L19,8 A2,2 0 0 1 21,10 L21,20 A2,2 0 0 1 19,22 L10,22 A2,2 0 0 1 8,20 L8,8 Z M4,16 C2.9,16 2,15.1 2,14 L2,4 C2,2.9 2.9,2 4,2 L14,2 C15.1,2 16,2.9 16,4</Geometry>
-  <Geometry x:Key="IcoDownload">M21,15 L21,19 A2,2 0 0 1 19,21 L5,21 A2,2 0 0 1 3,19 L3,15 M7,10 L12,15 L17,10 M12,15 L12,3</Geometry>
-  <Geometry x:Key="IcoUpload">M21,15 L21,19 A2,2 0 0 1 19,21 L5,21 A2,2 0 0 1 3,19 L3,15 M17,8 L12,3 L7,8 M12,3 L12,15</Geometry>
-  <Geometry x:Key="IcoArrowUp">M5,12 L12,5 L19,12 M12,19 L12,5</Geometry>
-  <Geometry x:Key="IcoArrowDown">M12,5 L12,19 M19,12 L12,19 L5,12</Geometry>
-  <Geometry x:Key="IcoFullscreen">M15,3 L21,3 L21,9 M9,21 L3,21 L3,15 M21,3 L14,10 M3,21 L10,14</Geometry>
-  <Geometry x:Key="IcoRefresh">M21,12 A9,9 0 1 1 12,3 A9.75,9.75 0 0 1 18.74,5.74 L21,8 M21,3 L21,8 L16,8</Geometry>
+  <Geometry x:Key="IcoPalette">M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z M13,6.5 A0.5,0.5 0 1 0 14,6.5 A0.5,0.5 0 1 0 13,6.5 Z M17,10.5 A0.5,0.5 0 1 0 18,10.5 A0.5,0.5 0 1 0 17,10.5 Z M6,12.5 A0.5,0.5 0 1 0 7,12.5 A0.5,0.5 0 1 0 6,12.5 Z M8,7.5 A0.5,0.5 0 1 0 9,7.5 A0.5,0.5 0 1 0 8,7.5 Z</Geometry>
+  <Geometry x:Key="IcoKeyboard">M10 8h.01 M12 12h.01 M14 8h.01 M16 12h.01 M18 8h.01 M6 8h.01 M7 16h10 M8 12h.01 M4,4 L20,4 A2,2 0 0 1 22,6 L22,18 A2,2 0 0 1 20,20 L4,20 A2,2 0 0 1 2,18 L2,6 A2,2 0 0 1 4,4 Z</Geometry>
+  <Geometry x:Key="IcoInfo">M2,12 A10,10 0 1 0 22,12 A10,10 0 1 0 2,12 Z M12 16v-4 M12 8h.01</Geometry>
+  <Geometry x:Key="IcoDatabase">M3,5 A9,3 0 1 0 21,5 A9,3 0 1 0 3,5 Z M3 5v14a9 3 0 0 0 18 0V5 M3 12a9 3 0 0 0 18 0</Geometry>
+  <Geometry x:Key="IcoCopy">M10,8 L20,8 A2,2 0 0 1 22,10 L22,20 A2,2 0 0 1 20,22 L10,22 A2,2 0 0 1 8,20 L8,10 A2,2 0 0 1 10,8 Z M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2</Geometry>
+  <Geometry x:Key="IcoDownload">M12 15V3 M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7,10 l5 5 5-5</Geometry>
+  <Geometry x:Key="IcoUpload">M12 3v12 M17,8 l-5-5-5 5 M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4</Geometry>
+  <Geometry x:Key="IcoArrowUp">M5,12 l7-7 7 7 M12 19V5</Geometry>
+  <Geometry x:Key="IcoArrowDown">M12 5v14 M19,12 l-7 7-7-7</Geometry>
+  <Geometry x:Key="IcoRefresh">M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8 M21 3v5h-5 M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16 M8 16H3v5</Geometry>
+  <Geometry x:Key="IcoActivity">M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2</Geometry>
+  <Geometry x:Key="IcoTablet">M6,2 L18,2 A2,2 0 0 1 20,4 L20,20 A2,2 0 0 1 18,22 L6,22 A2,2 0 0 1 4,20 L4,4 A2,2 0 0 1 6,2 Z M12,18 L12.01,18</Geometry>
+  <Geometry x:Key="IcoGauge">M12,14 l4-4 M3.34 19a10 10 0 1 1 17.32 0</Geometry>
 
 </ResourceDictionary>
